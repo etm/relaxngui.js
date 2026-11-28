@@ -810,7 +810,11 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
                   val = $(ele).text();
                 }
                 if (val && val != '') {
-                  content_locate(ele,path).find('[data-relaxngui-path="' + path + '"][data-relaxngui-template="false"]').first().set_val(val);
+                  var t = content_locate(ele,path).find('[data-relaxngui-path="' + path + '"][data-relaxngui-template="false"]').first();
+                  t.set_val(val);
+                  if (t.attr('data-optional') == 'true') {
+                    t.siblings('label').removeClass('optional');
+                  }
                 }
               });
             } else {
