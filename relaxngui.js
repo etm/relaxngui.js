@@ -1239,68 +1239,125 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
       }
     }
   });
+  function insert_plain_ol(ol, content) {
+    if (!window.getSelection) return;
+    $(ol).attr('data-previous', $(ol).html());
+    var selObj = window.getSelection();
+    var selRange = selObj.getRangeAt(0);
+    let startLi = $(selRange.startContainer.nodeType == 3 ? selRange.startContainer.parentNode : selRange.startContainer).closest('li');
+    let endLi = $(selRange.endContainer.nodeType == 3 ? selRange.endContainer.parentNode : selRange.endContainer).closest('li');
+    selRange.deleteContents();
+    let t = content.split(/\r?\n/);
+    let anchor = null;
+    let container = null;
+    if (t.length > 0) {
+      let ft = t.shift();
+      let textNode = document.createTextNode(ft);
+      selRange.insertNode(textNode);
+      container = $(textNode).parent();
+      if (container.is('ol')) {
+        let prevLi = $(textNode).prev();
+        if (prevLi.length && prevLi.is('li')) {
+          prevLi.append(textNode);
+          anchor = prevLi;
+        } else {
+          let li = $("<li></li>");
+          let s = ft.replace(/ /g,'');
+          if (s.length != 0) {
+            li.text(ft);
+          } else {
+            li.html($('<br>'));
+          }
+          textNode.parentNode.replaceChild(li.get(0), textNode);
+          anchor = li;
+        }
+      } else {
+        anchor = container.is('li') ? container : container.closest('li');
+      }
+    }
+    t.forEach((l) => {
+      let n = $("<li></li>");
+      let s = l.replace(/ /g,'');
+      if (s.length != 0) {
+        n.text(l);
+      } else {
+        n.html($('<br>'));
+      }
+      if (anchor && anchor.length) {
+        anchor.after(n);
+      } else {
+        container.append(n);
+      }
+      anchor = n;
+    });
+    if (endLi.length && endLi.get(0) !== startLi.get(0) && anchor && anchor.length) {
+      anchor.append(endLi.contents());
+      endLi.remove();
+    }
+    selObj.collapseToStart();
+  }
+  function select_drop_point(ele, ev) {
+    let r = null;
+    if (document.caretPositionFromPoint) {
+      let p = document.caretPositionFromPoint(ev.clientX, ev.clientY);
+      if (p) {
+        r = document.createRange();
+        r.setStart(p.offsetNode, p.offset);
+        r.collapse(true);
+      }
+    } else if (document.caretRangeFromPoint) {
+      r = document.caretRangeFromPoint(ev.clientX, ev.clientY);
+    }
+    if (!r || !ele.contains(r.startContainer)) {
+      r = document.createRange();
+      r.selectNodeContents(ele);
+      r.collapse(false);
+    }
+    ele.focus();
+    let sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(r);
+  }
+
   target.unbind('paste.relaxngui.ol');
   target.on('paste.relaxngui.ol', 'ol[contenteditable]', function (e) {
     e.preventDefault();
     if (e.originalEvent.clipboardData) {
-      content = (e.originalEvent || e).clipboardData.getData('text/plain');
-      // document.execCommand('insertText', false, content);
-      if (window.getSelection) {
-        $(this).attr('data-previous', $(this).html());
-        var selObj = window.getSelection();
-        var selRange = selObj.getRangeAt(0);
-        let startLi = $(selRange.startContainer.nodeType == 3 ? selRange.startContainer.parentNode : selRange.startContainer).closest('li');
-        let endLi = $(selRange.endContainer.nodeType == 3 ? selRange.endContainer.parentNode : selRange.endContainer).closest('li');
-        selRange.deleteContents();
-        let t = content.split(/\r?\n/);
-        let anchor = null;
-        let container = null;
-        if (t.length > 0) {
-          let ft = t.shift();
-          let textNode = document.createTextNode(ft);
-          selRange.insertNode(textNode);
-          container = $(textNode).parent();
-          if (container.is('ol')) {
-            let prevLi = $(textNode).prev();
-            if (prevLi.length && prevLi.is('li')) {
-              prevLi.append(textNode);
-              anchor = prevLi;
-            } else {
-              let li = $("<li></li>");
-              let s = ft.replace(/ /g,'');
-              if (s.length != 0) {
-                li.text(ft);
-              } else {
-                li.html($('<br>'));
-              }
-              textNode.parentNode.replaceChild(li.get(0), textNode);
-              anchor = li;
-            }
-          } else {
-            anchor = container.is('li') ? container : container.closest('li');
-          }
-        }
-        t.forEach((l) => {
-          let n = $("<li></li>");
-          let s = l.replace(/ /g,'');
-          if (s.length != 0) {
-            n.text(l);
-          } else {
-            n.html($('<br>'));
-          }
-          if (anchor && anchor.length) {
-            anchor.after(n);
-          } else {
-            container.append(n);
-          }
-          anchor = n;
-        });
-        if (endLi.length && endLi.get(0) !== startLi.get(0) && anchor && anchor.length) {
-          anchor.append(endLi.contents());
-          endLi.remove();
-        }
-        selObj.collapseToStart();
-      }
+      insert_plain_ol(this, e.originalEvent.clipboardData.getData('text/plain'));
+    }
+  });
+
+  let internal_drag = false;
+  target.unbind('dragstart.relaxngui');
+  target.on('dragstart.relaxngui', '[contenteditable]', function (e) {
+    internal_drag = true;
+  });
+  target.unbind('dragend.relaxngui');
+  target.on('dragend.relaxngui', '[contenteditable]', function (e) {
+    internal_drag = false;
+  });
+  target.unbind('drop.relaxngui.div');
+  target.on('drop.relaxngui.div', 'div[contenteditable]', function (e) {
+    if (internal_drag) return;
+    let dt = e.originalEvent.dataTransfer;
+    if (!dt) return;
+    e.preventDefault();
+    let content = dt.getData('text/plain');
+    if (content) {
+      select_drop_point(this, e.originalEvent);
+      document.execCommand('insertText', false, content);
+    }
+  });
+  target.unbind('drop.relaxngui.ol');
+  target.on('drop.relaxngui.ol', 'ol[contenteditable]', function (e) {
+    if (internal_drag) return;
+    let dt = e.originalEvent.dataTransfer;
+    if (!dt) return;
+    e.preventDefault();
+    let content = dt.getData('text/plain');
+    if (content) {
+      select_drop_point(this, e.originalEvent);
+      insert_plain_ol(this, content);
     }
   });
 };
