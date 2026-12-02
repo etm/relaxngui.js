@@ -16,11 +16,6 @@
   <http://www.gnu.org/licenses/>.
 */
 
-@font-face {
-  font-family: adwaita-sans;
-  src: url(AdwaitaSans-Regular.ttf);
-}
-
 :root {
   --relaxngui-background: #ffffff;
   --relaxngui-moveable-background: #000000;
@@ -32,6 +27,7 @@
   --relaxngui-line-number: grey;
   --relaxngui-color-symbol: #000000;
   --relaxngui-empty-cell: #a1a1a1;
+  --relaxngui-incomplete: #d3d3d3;
 }
 
 /* if first thing is a header */
@@ -48,6 +44,13 @@
 .relaxngui_table.closed > .relaxngui_row,
 .relaxngui_table.closed > .relaxngui_control {
   display: none;
+}
+.relaxngui_table.relaxngui_incomplete > .relaxngui_header {
+  text-decoration: line-through;
+}
+label.relaxngui_cell.relaxngui_incomplete {
+  text-decoration: line-through;
+  text-decoration-color: var(--relaxngui-incomplete);
 }
 .relaxngui_header.fold  {
   cursor: pointer;
@@ -117,6 +120,22 @@
   display: inline-block;
   flex: 0 0 auto;
   line-height: 1em;
+}
+.relaxngui_dyn > [data-type=del]::before, .relaxngui_dyn > [data-type=mov] > div::before {
+  font-family: uidash-icons !important;
+  font-style: normal;
+  font-weight: normal !important;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.relaxngui_dyn > [data-type=del]::before {
+  content: "\f119";
+}
+.relaxngui_dyn > [data-type=mov] > div::before {
+  content: "\f10d";
 }
 .relaxngui_dyn > [data-type=act] {
   font-size: 0.8em;

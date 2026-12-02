@@ -5,9 +5,9 @@ Annotate RelaxNG schemas and use them as UI templates to generate/edit XML files
 Sorry: requires jquery. Feel free to remove this dependency and send a pull request.
 
 Also requires [uidashjs](https://www.npmjs.com/package/uidashjs): uidash_util.js
-provides $XR and $.fn.serializeXML, uidash-icons.css provides the icons. So load
-jquery, then uidash_util.js, then relaxngui.js (plus uidash-icons.css and
-relaxngui.css).
+provides $XR and $.fn.serializeXML, uidash.css provides the icons and the
+Adwaita Sans font. So load jquery, then uidash_util.js, then relaxngui.js (plus
+uidash.css and relaxngui.css).
 
 ```bash
 npm install relaxnguijs
@@ -24,7 +24,7 @@ with an existing document.
 <script src="node_modules/jquery/dist/jquery.min.js"></script>
 <script src="node_modules/uidashjs/uidash_util.js"></script>
 <script src="node_modules/relaxnguijs/relaxngui.js"></script>
-<link rel="stylesheet" href="node_modules/uidashjs/uidash-icons.css"/>
+<link rel="stylesheet" href="node_modules/uidashjs/uidash.css"/>
 <link rel="stylesheet" href="node_modules/relaxnguijs/relaxngui.css"/>
 
 <div id="form"></div>
@@ -55,7 +55,8 @@ the one in the [example](#example); all annotations are listed in the
 ### Lists
 
 A `<zeroOrMore>` creates an add button (`rngui:label`); entries can be
-deleted (✖) and moved by drag and drop (⬍). Wrap it in an element with a
+deleted (uidash `delete` icon) and moved by drag and drop (uidash `reposition`
+icon). Wrap it in an element with a
 `rngui:header` to get a section:
 
 ```xml
@@ -111,6 +112,51 @@ empty ones are not saved:
   </element>
 </optional>
 ```
+
+An `<optional>` with several fields is all or nothing: it is only saved when
+all its fields are filled out, otherwise none of them is saved. This includes
+the fields of groups and sub-elements inside it, at any depth; a nested
+`<optional>` is checked on its own. Until it is complete:
+
+* a `rngui:header` inside it (of a `<group>` or of an element with
+  sub-elements) is crossed out,
+* without such a header, the labels of the fields that are already filled out
+  are crossed out (the line has the color `--relaxngui-incomplete`).
+
+```xml
+<optional>
+  <element name="emergency" rngui:header="Emergency Contact">
+    <element name="contact" rngui:label="Contact">
+      <data type="string"/>
+    </element>
+    <element name="contactphone" rngui:label="Phone">
+      <data type="string"/>
+    </element>
+  </element>
+</optional>
+```
+
+Lists (`<zeroOrMore>`) inside an `<optional>` are not part of this check.
+
+### Groups
+
+A `<group>` bundles fields without creating an element in the XML. With
+`rngui:header` (and `rngui:fold`) it becomes a section of its own; groups can be
+nested and can be used inside elements, lists and `<optional>`:
+
+```xml
+<group rngui:header="Address" rngui:fold="closed">
+  <element name="street" rngui:label="Street">
+    <data type="string"/>
+  </element>
+  <element name="city" rngui:label="City">
+    <data type="string"/>
+  </element>
+</group>
+```
+
+saves `<street>` and `<city>` directly inside the surrounding element (see
+`tests/rngtest15.html`).
 
 ### Foldable sections
 
@@ -332,7 +378,7 @@ new RelaxNGui(rng, target, ceval, ignore = false, upload = true)
 | `content(xml)` | Fills the form from an XML document (`XMLDocument` or string). Repeated elements are created as needed, then `rngui:oninit` handlers run and a checkpoint is set. |
 | `content_object(obj)` | Fills the form from a JavaScript object in the format of `save_object()`. The root name and the namespaces come from the schema. Keys that are no XML names are skipped with a console warning. |
 | `content_json(text)` | `content_object()` from a JSON string. |
-| `save()` | The form content as `XMLDocument`. Invisible parts (`rngui:visible="false"`, or hidden by a choice) and empty optional elements are left out. |
+| `save()` | The form content as `XMLDocument`. Invisible parts (`rngui:visible="false"`, or hidden by a choice), empty optional elements and `<optional>`s that are not completely filled out are left out. |
 | `save_text()` | The same, as pretty printed XML string. |
 | `save_object()` | The form content as JavaScript object: attributes become `@name` keys, mixed text becomes `#text`, repeated elements become arrays (always arrays when the schema says they may repeat). |
 | `save_json()` | `save_object()` as JSON string. |
@@ -377,9 +423,10 @@ field.
 | `<choice>` of `<value>`s | Select box (or color picker, see `rngui:type`). |
 | `<choice>` of `<element>`s and/or `<zeroOrMore>`s | Select box that shows only the selected alternative; only that alternative is saved (see [Choosing between alternatives](#choosing-between-alternatives)). |
 | `<zeroOrMore>` | A list with an add button; entries can be deleted and reordered. |
-| `<optional>` | The contained fields are marked optional; empty ones are not saved. |
+| `<optional>` | The contained fields are marked optional; empty ones are not saved. With several fields it is all or nothing (see [Optional fields](#optional-fields)). |
+| `<group>` | Its content, inline or as a section (with `rngui:header`); creates no element of its own (see [Groups](#groups)). |
 
-Other constructs (`oneOrMore`, `group`, `interleave`, `ref`/`define`, ...) are
+Other constructs (`oneOrMore`, `interleave`, `ref`/`define`, ...) are
 not rendered.
 
 ### rngui attributes
@@ -395,7 +442,7 @@ not rendered.
 | | `choice` of alternatives | Label of the select box. |
 | `rngui:labellength` | `element`, `attribute` | Width of the label column in px (default: measured from the longest label). |
 | `rngui:labeltype` | `element` with `anyName` | `xml` allows full XML names (with `-` and uppercase) for the name input. |
-| `rngui:header` | `element`, `zeroOrMore` in a `choice` | Section header shown above the content. |
+| `rngui:header` | `element`, `group`, `zeroOrMore` in a `choice` | Section header shown above the content. |
 | `rngui:fold` | anything with `rngui:header` | Make the section foldable: `open`, `closed`, or `closed_conditional` (closed unless one of its fields has a value). |
 | `rngui:hint` | `element`, `attribute` | Help text shown below the row. |
 | `rngui:default` | `element`, `attribute` | Default value. A value starting with `javascript:` is evaluated (see `ceval`). |

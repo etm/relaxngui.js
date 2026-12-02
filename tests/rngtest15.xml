@@ -1,0 +1,18 @@
+<person>
+  <id>p-42</id>
+  <firstname>Ada</firstname>
+  <lastname>Lovelace</lastname>
+  <street>Main Street 1</street>
+  <city>Vienna</city>
+  <lat>48.21</lat>
+  <lon>16.37</lon>
+  <note>group test</note>
+  <phone>
+    <kind>mobile</kind>
+    <number>+43 1 234</number>
+  </phone>
+  <phone>
+    <kind>office</kind>
+    <number>+43 1 567</number>
+  </phone>
+</person>

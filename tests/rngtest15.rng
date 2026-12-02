@@ -1,0 +1,79 @@
+<element rngui:version="1.2" rngui:header="Groups" name="person" datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes" xmlns="http://relaxng.org/ns/structure/1.0" xmlns:rngui="http://rngui.org">
+  <element name="id" rngui:label="ID">
+    <data type="string" rngui:label="e.g. p-42"/>
+  </element>
+  <group rngui:header="Name">
+    <element name="firstname" rngui:label="First Name">
+      <data type="string" rngui:label="e.g. Ada"/>
+    </element>
+    <element name="lastname" rngui:label="Last Name with a long label">
+      <data type="string" rngui:label="e.g. Lovelace"/>
+    </element>
+  </group>
+  <group rngui:header="Address" rngui:fold="closed">
+    <element name="street" rngui:label="Street">
+      <data type="string" rngui:label="e.g. Main Street 1"/>
+    </element>
+    <element name="city" rngui:label="City">
+      <data type="string" rngui:label="e.g. Vienna"/>
+    </element>
+    <optional>
+      <element name="zip" rngui:label="ZIP (optional)">
+        <data type="string" rngui:label="e.g. 1010"/>
+      </element>
+    </optional>
+    <group rngui:header="Geo (nested group)">
+      <element name="lat" rngui:label="Latitude">
+        <data type="float" rngui:label="e.g. 48.21"/>
+      </element>
+      <element name="lon" rngui:label="Longitude">
+        <data type="float" rngui:label="e.g. 16.37"/>
+      </element>
+    </group>
+  </group>
+  <optional>
+    <group rngui:header="Company (optional group)">
+      <element name="company" rngui:label="Company">
+        <data type="string" rngui:label="e.g. ACME"/>
+      </element>
+      <element name="position" rngui:label="Position">
+        <data type="string" rngui:label="e.g. Engineer"/>
+      </element>
+    </group>
+  </optional>
+  <optional>
+    <element name="birthday" rngui:label="Birthday (optional pair)">
+      <data type="string" rngui:label="e.g. 1815-12-10"/>
+    </element>
+    <element name="birthplace" rngui:label="Birthplace (optional pair)">
+      <data type="string" rngui:label="e.g. London"/>
+    </element>
+  </optional>
+  <optional>
+    <element name="emergency" rngui:header="Emergency Contact (optional element)">
+      <element name="contact" rngui:label="Contact">
+        <data type="string" rngui:label="e.g. Charles Babbage"/>
+      </element>
+      <element name="contactphone" rngui:label="Phone">
+        <data type="string" rngui:label="e.g. +44 20 1234"/>
+      </element>
+    </element>
+  </optional>
+  <group>
+    <element name="note" rngui:label="Note (group without header)">
+      <data type="string" rngui:label="free text"/>
+    </element>
+  </group>
+  <zeroOrMore rngui:label="New Phone" rngui:header="Phones">
+    <element name="phone">
+      <group rngui:header="Phone (group inside element)">
+        <element name="kind" rngui:label="Kind">
+          <data type="string" rngui:label="e.g. mobile"/>
+        </element>
+        <element name="number" rngui:label="Number">
+          <data type="string" rngui:label="e.g. +43 1 234"/>
+        </element>
+      </group>
+    </element>
+  </zeroOrMore>
+</element>
