@@ -107,22 +107,25 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     let s = $(ele).closest('.relaxngui_dyn, .relaxngui_template');
     return s.length > 0 ? s.first() : target;
   }; //}}}
-  var optional_complete = function(ele) { //{{{
+  var optional_fields = function(ele) { //{{{
     let id = $(ele).attr('data-relaxngui-optional');
-    if (id === undefined) { return true; }
+    if (id === undefined) { return []; }
     return optional_scope(ele).find('[data-optional="true"][data-relaxngui-optional="' + id + '"][data-relaxngui-visible=true]').filter(function(){
       return $(this).parents('[data-relaxngui-visible=false]').length == 0;
-    }).toArray().every((f) => $(f).get_val() != '');
+    }).toArray();
+  }; //}}}
+  var optional_complete = function(ele) { //{{{
+    return optional_fields(ele).every((f) => $(f).get_val() != '');
   }; //}}}
   var optional_refresh = function(scope) { //{{{
     $(scope).find('.relaxngui_table[data-relaxngui-optional]').each((_,g) => {
-      $(g).toggleClass('relaxngui_incomplete',!optional_complete(g));
+      let complete = optional_complete(g);
+      $(g).toggleClass('relaxngui_incomplete',!complete);
+      $(g).toggleClass('relaxngui_partial',!complete && optional_fields(g).some((f) => $(f).get_val() != ''));
     });
-    // optionals without a group header: cross out the labels of the filled fields instead
+    // cross out the labels of the filled fields, with or without a header
     $(scope).find('[data-optional="true"][data-relaxngui-optional]').each((_,f) => {
-      let id = $(f).attr('data-relaxngui-optional');
-      let headed = optional_scope(f).find('.relaxngui_table[data-relaxngui-optional="' + id + '"] > .relaxngui_header').length > 0;
-      $(f).siblings('label').toggleClass('relaxngui_incomplete',!headed && $(f).get_val() != '' && !optional_complete(f));
+      $(f).siblings('label').toggleClass('relaxngui_incomplete',$(f).get_val() != '' && !optional_complete(f));
     });
   }; //}}}
 

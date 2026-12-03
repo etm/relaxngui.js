@@ -118,10 +118,13 @@ all its fields are filled out, otherwise none of them is saved. This includes
 the fields of groups and sub-elements inside it, at any depth; a nested
 `<optional>` is checked on its own. Until it is complete:
 
-* a `rngui:header` inside it (of a `<group>` or of an element with
-  sub-elements) is crossed out,
-* without such a header, the labels of the fields that are already filled out
-  are crossed out (the line has the color `--relaxngui-incomplete`).
+* every `rngui:header` inside it (of a `<group>` or of an element with
+  sub-elements) is crossed out: with a solid line while all fields are empty,
+  with a dotted line as soon as some are filled out,
+* the labels of the fields that are already filled out are crossed out with a
+  dotted line.
+
+The lines have the color `--relaxngui-incomplete`.
 
 ```xml
 <optional>
