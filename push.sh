@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 # with the script that shows the login url as a qr code
 bin=$(mktemp -d)
 trap 'rm -rf "$bin"' EXIT
-ln -s "$HOME/bin/qr-browser.js" "$bin/xdg-open"
+ln -s "$HOME/bin/qr-browser" "$bin/xdg-open"
 export PATH="$bin:$PATH"
 
 npm whoami > /dev/null 2>&1 || npm login
