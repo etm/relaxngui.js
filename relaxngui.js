@@ -475,7 +475,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
         var rcount = 0;
         $(tag).children('attribute:not([name=rngui-nonfunctional])').each(function(l,w){
           var ttag = $(w)[0];
-          rcount += recshow_single(ttag,xxx,template,template_child,path + ' > ' + $(tag).attr('name'),lencount,attr.optional ? attr.optional : false);
+          rcount += recshow_single(ttag,xxx,template,template_child,path + ' > ' + ($(tag).attr('name') ?? '*'),lencount,attr.optional ? attr.optional : false); // unnamed (anyName) elements: same * as their name and value
         });
         rcount += recshow_single(tag,xxx,template,template_child,path,lencount,attr.optional ? attr.optional : false);
 
@@ -602,6 +602,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     var xml;
     var curr;
     var drop = []; // elements of incomplete optionals
+    var pending = []; // attributes of an unnamed element, it is only created at its name
     var tar = target.find('[data-relaxngui-path][data-relaxngui-visible=true]:not([data-relaxngui-template=true])').filter(function(){
       return $(this).parents('[data-relaxngui-visible=false]').length == 0;
     });
@@ -628,7 +629,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
         var ma = path.match(/([^\s]+)$/)[1];
         var att;
         if (ma.match(/\*\[data-main\]/)) {
-          // do nothing. seriously. explicitly.
+          pending = [];
         } else if (ma.match(/\[data-main\]/)) {
           var par = ma.replace(/\[data-main\]/,'');
           var pp = $(parent_path,xml);
@@ -656,9 +657,12 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
             } else {
               var nn =  $($XR('<' + $(tar[i]).get_val() + '/>').documentElement).text($(tar[i+1]).get_val());
             }
+            pending.forEach(([k,v]) => nn.attr(k,v));
             pp.last().append(nn);
           }
           i+=1;
+        } else if (att = ma.match(/^\*\[([^\]]+)\]$/)) {
+          pending.push([att[1].replace(/\\/,''),$(tar[i]).get_val()]);
         } else if (att = ma.match(/\[([^\]]+)\]$/)) {
           att[1] = att[1].replace(/\\/,'');
           $(parent_path + ':last-child',xml).last().attr(att[1],$(tar[i]).get_val());
@@ -686,6 +690,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     var root;
     var last = {};
     var drop = []; // nodes of incomplete optionals
+    var pending = {}; // attributes of an unnamed element, it is only created at its name
     var tar = target.find('[data-relaxngui-path][data-relaxngui-visible=true]:not([data-relaxngui-template=true])').filter(function(){
       return $(this).parents('[data-relaxngui-visible=false]').length == 0;
     });
@@ -715,7 +720,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
         var ma = path.match(/([^\s]+)$/)[1];
         var att;
         if (ma.match(/\*\[data-main\]/)) {
-          // do nothing. seriously. explicitly.
+          pending = {};
         } else if (ma.match(/\[data-main\]/)) {
           var par = ma.replace(/\[data-main\]/,'');
           var pp = last[parent_path];
@@ -736,9 +741,15 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
               var nn = mknode($(tar[i]).get_val(),pp,false);
               var val = $(tar[i+1]).get_val();
               nn.text = val === undefined ? '' : String(val);
+              nn.attrs = pending;
             }
           }
           i+=1;
+        } else if (att = ma.match(/^\*\[([^\]]+)\]$/)) {
+          var val = $(tar[i]).get_val();
+          if (val !== undefined) {
+            pending[att[1].replace(/\\/,'')] = String(val);
+          }
         } else if (att = ma.match(/\[([^\]]+)\]$/)) {
           att[1] = att[1].replace(/\\/,'');
           var pp = last[parent_path];
