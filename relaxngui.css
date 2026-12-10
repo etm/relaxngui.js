@@ -413,6 +413,60 @@ ol[contenteditable] > li::marker {
   content: "\f10a";
 }
 
+/* rngui:displaytype="compact": attributes as buttons in the row of name/value */
+.relaxngui_table.relaxngui_compact {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.relaxngui_table.relaxngui_compact > .relaxngui_row:nth-child(n) {
+  width: auto;
+  background-color: transparent;
+}
+.relaxngui_table.relaxngui_compact > .relaxngui_row:not(.relaxngui_compact_attribute) {
+  flex: 1 1 auto;
+}
+.relaxngui_table.relaxngui_compact > .relaxngui_compact_attribute {
+  flex: 0 0 auto;
+  order: -1;
+}
+.relaxngui_table.relaxngui_compact > .relaxngui_compact_attribute[data-relaxngui-visible=false] {
+  display: flex;
+  visibility: hidden;
+}
+.relaxngui_table.relaxngui_compact > .relaxngui_compact_attribute > :not(.relaxngui_compact_button) {
+  display: none;
+}
+/* named: label and arrow first, then the buttons, then the value */
+.relaxngui_table.relaxngui_compact_named > .relaxngui_row:not(.relaxngui_compact_attribute) {
+  display: contents;
+}
+.relaxngui_table.relaxngui_compact_named > .relaxngui_row:not(.relaxngui_compact_attribute) > :nth-child(1) {
+  order: -3;
+}
+.relaxngui_table.relaxngui_compact_named > .relaxngui_row:not(.relaxngui_compact_attribute) > :nth-child(2) {
+  order: -2;
+}
+.relaxngui_table.relaxngui_compact > .relaxngui_header {
+  flex: 0 0 100%;
+  order: -1;
+}
+.relaxngui_table.relaxngui_compact > .relaxngui_hint {
+  flex: 0 0 100%;
+  order: 2;
+}
+.relaxngui_compact_button {
+  font-size: 0.8em;
+  padding: 0.1em 0.3em;
+  margin: 0 0.2em;
+}
+ui-dialogue.relaxngui_compact label {
+  display: block;
+  font-weight: bold;
+  padding-bottom: 0.3em;
+}
+
 .relaxngui_row button.file {
   padding-top: 0;
   padding-bottom: 0;

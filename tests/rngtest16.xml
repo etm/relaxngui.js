@@ -1,0 +1,7 @@
+<arguments>
+  <target>https://example.org/api</target>
+  <parameters>
+    <user-name>Ada</user-name>
+    <payload type="C" mimetype="application/json">{"a": 1}</payload>
+  </parameters>
+</arguments>

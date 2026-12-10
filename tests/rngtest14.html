@@ -48,7 +48,7 @@
                 var rngui = new RelaxNGui(rng,$('#show'));
                 rngui.content_json(data);
                 $('#saveall').on('click',function(){
-                  console.log(rngui.save_json());
+                  $('#saved').text(rngui.save_json());
                 });
               }
             });
@@ -59,6 +59,7 @@
   </head>
   <body>
     <div id="show"></div>
-    <button id='saveall'>save it all to console</button>
+    <button id='saveall'>save it</button>
+    <div id='saved' style='margin-top: 1em; white-space: pre-wrap; font-family: monospace;'></div>
   </body>
 </html>

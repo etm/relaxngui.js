@@ -1,0 +1,18 @@
+<element rngui:version="1.2" name="arguments" datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes" xmlns="http://relaxng.org/ns/structure/1.0" xmlns:rngui="http://rngui.org">
+  <element name="target" rngui:label="Target">
+    <data type="string" rngui:label="e.g., https://example.org"/>
+  </element>
+  <element name="parameters" rngui:header="Complex/Body Parameters">
+    <zeroOrMore rngui:label="New Parameter">
+      <element rngui:label="Name" rngui:labeltype="xml" rngui:length="8em" rngui:displaytype="compact">
+        <attribute name="type">
+          <value>C</value>
+        </attribute>
+        <attribute name="multipart">
+          <value>application/json</value>
+        </attribute>
+        <data type="string" rngui:label="Value"/>
+      </element>
+    </zeroOrMore>
+  </element>
+</element>

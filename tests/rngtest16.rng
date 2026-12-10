@@ -1,0 +1,26 @@
+<element rngui:version="1.2" name="arguments" datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes" xmlns="http://relaxng.org/ns/structure/1.0" xmlns:rngui="http://rngui.org">
+  <element name="target" rngui:label="Target">
+    <data type="string" rngui:label="e.g., https://example.org"/>
+  </element>
+  <element name="parameters" rngui:header="Complex/Body Parameters" rngui:hint="If only one parameter is specified, the mimetype is set as the content-type, else multipart is used.">
+    <zeroOrMore rngui:label="New Parameter">
+      <element rngui:label="Name" rngui:labeltype="xml" rngui:length="8em" rngui:displaytype="compact">
+        <optional>
+          <attribute name="type" rngui:label="Type" rngui:length="1.3em" rngui:default="S" rngui:onchange="self.relaxngui_switch_visibility(current_element,'C','> arguments > parameters > *[mimetype]')" rngui:oninit="self.relaxngui_visible('C','> arguments > parameters > *[mimetype]')">
+            <choice>
+              <value>S</value>
+              <value>C</value>
+              <value>H</value>
+            </choice>
+          </attribute>
+        </optional>
+        <optional>
+          <attribute name="mimetype" rngui:label='MIME' rngui:length="1.3em" rngui:visible="false" rngui:default="application/json">
+            <data type="string" rngui:label="e.g., application/json"/>
+          </attribute>
+        </optional>
+        <data type="string" rngui:label="Value"/>
+      </element>
+    </zeroOrMore>
+  </element>
+</element>

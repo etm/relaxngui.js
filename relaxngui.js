@@ -52,9 +52,14 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
         lencount = $('#relaxngui_ruler')[0].getBoundingClientRect().width;
       }
       // if ((v.localName == 'label') && (v.namespaceURI == 'http://rngui.org')) { lencount = v.nodeValue.length > lencount ? v.nodeValue.length : lencount; }
-      if ((v.localName == 'labellength') && (v.namespaceURI == 'http://rngui.org')) { lencount = parseInt(v.nodeValue); }
+      if ((v.localName == 'length') && (v.namespaceURI == 'http://rngui.org')) { lencount = length_fixed(v.nodeValue); }
     });
     return lencount;
+  }; //}}}
+  var length_fixed = function(val) { //{{{
+    let len = parseFloat(val);
+    if (val.match(/em\s*$/)) { len *= parseFloat(getComputedStyle($('#relaxngui_ruler')[0]).fontSize); }
+    return len;
   }; //}}}
 
   var labextract = function(type,tag) { //{{{
@@ -393,6 +398,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
         node.append($("<input data-relaxngui-visible='true' data-relaxngui-template='" + template + "' data-relaxngui-parent='" + path + "' data-relaxngui-path='" + path + " > *[data-name]' class='relaxngui_cell' type='text' pattern='^[a-z_][a-zA-Z0-9_]*$'       placeholder='" + first.label + "'" + (first.unique ? " data-relaxngui-unique='true'" : '') + "></input><span class='relaxngui_cell'><i class='uidash-icon-value'></i></span>"));
       }
       let nameinput = node.children('input').last();
+      if (tag.hasAttributeNS('http://rngui.org','length')) { nameinput.css({ flex: '0 0 ' + lencount + 'px', width: lencount + 'px' }); }
       if (first.namedefault) { nameinput.attr('data-relaxngui-name-default',first.namedefault); } // evaluated in addelements, i.e. for every new entry
       if (first.namereadonly) { nameinput.attr('readonly','readonly').attr('tabindex','-1'); }
     }
@@ -401,6 +407,13 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     if (first.label) {
       recshow_data(node,first.default,tpath,datalist,second,template,path,optional,labid);
       if (!first.save) { node.find('[data-relaxngui-path="' + tpath + '"]').attr('data-relaxngui-save','false'); } // shown, but skipped by save
+      if (tag.localName == 'attribute' && ret.hasClass('relaxngui_compact')) { // compact: a button instead of label and field, which stay (hidden) for save and content
+        node.addClass('relaxngui_compact_attribute');
+        let sel = node.children('select');
+        let but = $('<button type="button" class="relaxngui_compact_button"/>').attr('data-relaxngui-label',first.label).text(sel.length > 0 ? sel.val() : first.label); // a choice shows its value
+        if (tag.hasAttributeNS('http://rngui.org','length')) { but.css('min-width',length_fixed(tag.getAttributeNS('http://rngui.org','length')) + 'px'); }
+        node.append(but);
+      }
       if (!template) { node.append(action_button(tag)); }
       ret.append(node);
       retcount += 1;
@@ -409,6 +422,9 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
         node.attr('data-relaxngui-template',String(template));
         node.attr('data-relaxngui-parent',path);
         node.attr('data-relaxngui-path',tpath);
+        if ($(tag).children('value').length == 1) { // fixed value: not shown, but saved
+          node.attr('data-relaxngui-visible','true').css('display','none').text($(tag).children('value').text());
+        }
         ret.append(node);
         retcount += 1;
       }
@@ -478,6 +494,10 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
           xxx.attr('data-relaxngui-optional',attr.optional);
         }
 
+        if (tag.getAttributeNS('http://rngui.org','displaytype') == 'compact' && $(tag).find('element').length == 0) {
+          xxx.addClass('relaxngui_compact'); // its attributes become buttons in the row of name/value
+          if (tag.hasAttribute('name')) { xxx.addClass('relaxngui_compact_named'); } // buttons after the arrow, not before the name input
+        }
         recshow_header(tag,xxx,attr.level);
         var rcount = 0;
         $(tag).children('attribute:not([name=rngui-nonfunctional])').add($(tag).children('optional').children('attribute')).each(function(l,w){
@@ -956,6 +976,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
         }
         eval(ev);
       });
+      compact_refresh(target);
     }
     suspend_events = false;
   }; //}}}
@@ -1228,6 +1249,12 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     content.readAsArrayBuffer(file);
   });
 
+  var compact_refresh = function(scope) { //{{{
+    // the buttons of compact choices show the current value
+    $(scope).find('.relaxngui_compact_attribute > select[data-relaxngui-path]').each((_,s) => {
+      $(s).siblings('.relaxngui_compact_button').text($(s).get_val());
+    });
+  }; //}}}
   var attribute_onchange = function(current_element) { //{{{
     // an attribute keeps its onchange in its own row, current_element_main is its element
     let row = current_element.closest('.relaxngui_row[data-relaxngui-onchange]');
@@ -1286,6 +1313,57 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
       }
       attribute_onchange(current_element);
       target.trigger('relaxngui_change');
+    }
+  });
+
+  // compact attributes: the button edits the hidden field of its row, so change events, save and content work as usual
+  target.unbind('change.relaxngui.compact');
+  target.on('change.relaxngui.compact','.relaxngui_compact_attribute > select',function(ev){
+    $(ev.currentTarget).siblings('.relaxngui_compact_button').text($(ev.currentTarget).get_val());
+  });
+  target.unbind('mouseenter.relaxngui.compact');
+  target.on('mouseenter.relaxngui.compact','button.relaxngui_compact_button',function(ev){
+    let field = $(ev.currentTarget).siblings('[data-relaxngui-path]').first();
+    $(ev.currentTarget).attr('title',field.get_val());
+  });
+  target.unbind('click.relaxngui.compact');
+  target.on('click.relaxngui.compact','button.relaxngui_compact_button',function(ev){
+    let button = $(ev.currentTarget);
+    let field = button.siblings('[data-relaxngui-path]').first();
+    if (field.is('select')) { // choice: uidash menu (uidash_custommenu.js)
+      let items = {};
+      items[button.attr('data-relaxngui-label')] = field.find('option').map((_,o) => ({
+        label: $(o).text(),
+        text_icon: '<i class="uidash-icon-shift"></i>',
+        params: [$(o).val()],
+        function_call: (val) => {
+          field.set_val(val);
+          field[0].dispatchEvent(new Event('change',{ bubbles: true }));
+        }
+      })).get();
+      new CustomMenu(ev).contextmenu(items);
+    } else { // input: uidash bubble (uidash_dialogue.js)
+      let dlg = $('body > ui-dialogue.relaxngui_compact');
+      if (dlg.length == 0) {
+        dlg = $('<ui-dialogue class="relaxngui_compact"><label></label><input type="text"/></ui-dialogue>');
+        $('body').append(dlg);
+      }
+      let input = dlg.find('input');
+      let old = field.get_val();
+      dlg.find('label').text(button.attr('data-relaxngui-label'));
+      input.attr('placeholder',field.attr('placeholder') || '');
+      input.val(old);
+      input.off('.relaxngui').on('input.relaxngui',() => {
+        field.set_val(input.val());
+      }).on('keydown.relaxngui',(e) => {
+        if (e.key == 'Escape') { input.val(old); field.set_val(old); }
+        if (e.key == 'Enter' || e.key == 'Escape') { uidash_dialogue_close(dlg); }
+      });
+      dlg.off('uidash:dialogue_close').one('uidash:dialogue_close',() => {
+        field[0].dispatchEvent(new FocusEvent('focusout',{ bubbles: true })); // like leaving the field: onchange
+      });
+      uidash_dialogue(dlg,button);
+      input.trigger('focus');
     }
   });
 

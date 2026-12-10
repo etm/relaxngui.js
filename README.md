@@ -263,6 +263,22 @@ filled out (see `tests/rngtest16.rng`):
 For anything more involved than a single toggle, prefer
 [choosing between alternatives](#choosing-between-alternatives).
 
+### Compact entries
+
+`rngui:displaytype="compact"` on an element without element children puts its
+attributes as buttons into the row of its name/value, instead of one row each:
+after the arrow for a named element, before the name input for one without name.
+A choice opens a menu (uidash_custommenu.js/.css), anything else a bubble with
+an input (uidash_dialogue.js/.css), so load these too. A choice button shows
+the current value, any other button its label; the title of a button shows the
+current value. Hidden attributes hide their button; save, `content()`,
+`rngui:onchange` and the visibility helpers work as without `compact`. Elements
+with element children ignore it. Add it to the element in the example above:
+
+```xml
+<element rngui:label="Name" rngui:displaytype="compact">
+```
+
 ### Select boxes from a URL
 
 `rngui:href` loads the options, `rngui:extract` turns the response (`data`)
@@ -474,13 +490,14 @@ not rendered.
 | | `zeroOrMore` | Text of the add button. |
 | | `value` | Text shown in the select box (default: the value itself). |
 | | `choice` of alternatives | Label of the select box. |
-| `rngui:labellength` | `element`, `attribute` | Width of the label column in px (default: measured from the longest label). |
+| `rngui:length` | `element`, `attribute` | Width of the label column in px, or in em with an `em` suffix, e.g. `8em` (default: measured from the longest label). For unnamed elements, the width of the name input; for attributes of compact elements, the minimum width of their button. |
 | `rngui:labeltype` | `element` with `anyName` | `xml` allows full XML names (with `-` and uppercase) for the name input. |
+| `rngui:displaytype` | `element` without element children | `compact`: its attributes become buttons in the row of name/value (see [Compact entries](#compact-entries)). |
 | `rngui:header` | `element`, `group`, `zeroOrMore` in a `choice` | Section header shown above the content. |
 | `rngui:fold` | anything with `rngui:header` | Make the section foldable: `open`, `closed`, or `closed_conditional` (closed unless one of its fields has a value). |
 | `rngui:hint` | `element`, `attribute` | Help text shown below the row. |
 | `rngui:default` | `element`, `attribute` | Default value. A value starting with `javascript:` is evaluated (see `ceval`). |
-| `rngui:visible` | `element`, `attribute` | `false` hides it; hidden things are not saved. |
+| `rngui:visible` | `element`, `attribute` | `false` hides it; hidden things are not saved. An `attribute` without `rngui:label` and with a single `<value>` (e.g. `<attribute name="type"><value>C</value></attribute>`) is not shown, but always saved with that value. |
 | `rngui:save` | `attribute` in `<optional>` (or with `rngui:ignore`) | `false` shows it, but leaves it out of the saved XML/JSON (e.g. a switch whose value follows from other fields, see `relaxngui_value_if_loaded`). Elsewhere it is ignored with a warning, the saved XML would not match the schema. |
 | `rngui:readonly` | `data` | `true` makes the input read only. |
 | `rngui:wrap` | `text` | `true` wraps long lines. |

@@ -1,0 +1,6 @@
+<arguments>
+  <target>https://example.org/api</target>
+  <parameters>
+    <payload type="C" multipart="application/json">{"a": 1}</payload>
+  </parameters>
+</arguments>
