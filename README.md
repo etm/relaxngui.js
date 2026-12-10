@@ -232,6 +232,34 @@ content is loaded:
 </optional>
 ```
 
+Attributes work the same way: an attribute path ends in `[name]`, and an
+element without name (`<anyName/>` or none) is `*`. Inside a list entry the
+helpers first look in the entry of the changed field, so every entry switches
+its own fields. An attribute inside `<optional>` is shown, and saved only when
+filled out (see `tests/rngtest16.rng`):
+
+```xml
+<zeroOrMore rngui:label="New Parameter">
+  <element rngui:label="Name">
+    <anyName/>
+    <attribute name="type" rngui:label="Type"
+               rngui:onchange="self.relaxngui_switch_visibility(current_element,'C','> arguments > parameters > *[mimetype]')"
+               rngui:oninit="self.relaxngui_visible('C','> arguments > parameters > *[mimetype]')">
+      <choice>
+        <value>S</value>
+        <value>C</value>
+      </choice>
+    </attribute>
+    <optional>
+      <attribute name="mimetype" rngui:label="Mimetype" rngui:visible="false" rngui:default="application/json">
+        <data type="string"/>
+      </attribute>
+    </optional>
+    <data type="string" rngui:label="Value"/>
+  </element>
+</zeroOrMore>
+```
+
 For anything more involved than a single toggle, prefer
 [choosing between alternatives](#choosing-between-alternatives).
 
@@ -389,7 +417,9 @@ new RelaxNGui(rng, target, ceval, ignore = false, upload = true)
 
 Helpers meant to be called from `rngui:onchange` / `rngui:oninit` code (where the
 instance is available as `self`). Paths are written like `'> order > items'`
-(element names from the root, separated by `>`):
+(element names from the root, separated by `>`; `*` for an element without
+name, a trailing `[name]` for an attribute, e.g. `'> order > *[mimetype]'`).
+Inside a list entry the paths are first looked up in the entry of the field:
 
 | Helper | Effect |
 |--------|--------|
@@ -397,6 +427,7 @@ instance is available as `self`). Paths are written like `'> order > items'`
 | `self.relaxngui_show(what, val, path, ...)` / `self.relaxngui_hide(...)` | Show / hide the paths if the value of field `what` (e.g. `current_element`) equals `val`. |
 | `self.relaxngui_switch_visibility(what, val, path, ...)` | Show the paths if `what` equals `val`, hide them otherwise. |
 | `self.relaxngui_visible(val, path, ...)` / `self.relaxngui_hidden(...)` | Same as show / hide, for `rngui:oninit` (compares against the initialised element). |
+| `self.relaxngui_value_if_loaded(val, path, ...)` | For `rngui:oninit`: set the initialised field to `val` if `content()` filled one of the paths (in a list: in the same entry). Restores a switch with `rngui:save="false"`, e.g. `type` is `C` when a `mimetype` was loaded. |
 
 ### Events
 
@@ -450,6 +481,7 @@ not rendered.
 | `rngui:hint` | `element`, `attribute` | Help text shown below the row. |
 | `rngui:default` | `element`, `attribute` | Default value. A value starting with `javascript:` is evaluated (see `ceval`). |
 | `rngui:visible` | `element`, `attribute` | `false` hides it; hidden things are not saved. |
+| `rngui:save` | `attribute` in `<optional>` (or with `rngui:ignore`) | `false` shows it, but leaves it out of the saved XML/JSON (e.g. a switch whose value follows from other fields, see `relaxngui_value_if_loaded`). Elsewhere it is ignored with a warning, the saved XML would not match the schema. |
 | `rngui:readonly` | `data` | `true` makes the input read only. |
 | `rngui:wrap` | `text` | `true` wraps long lines. |
 | `rngui:ignore` | any | Skipped if the constructor is called with `ignore = true`. |
@@ -459,8 +491,8 @@ not rendered.
 | `rngui:name` | `choice` of alternatives | Name of the selector element (required). It is saved as `rngui-nonfunctional` element. |
 | `rngui:choice_label` | `element`, `zeroOrMore` in a `choice` | Text of this alternative in the select box (default: the element name; for `zeroOrMore` the name of its element). |
 | `rngui:choice_value` | `element`, `zeroOrMore` in a `choice` | Value saved in the selector element when this alternative is selected (default: its position, `0`, `1`, ...). |
-| `rngui:onchange` | `element`, `attribute` | JavaScript evaluated when the value changes (or, on an element containing a list, when entries are added/removed). Available: `self`, `current_element`, `current_element_main`. |
-| `rngui:oninit` | `element`, `attribute` | JavaScript evaluated after `content()` filled the form. |
+| `rngui:onchange` | `element`, `attribute` | JavaScript evaluated when the value changes (or, on an element containing a list, when entries are added/removed). Available: `self`, `current_element`, `current_element_main` (for an attribute: its element). |
+| `rngui:oninit` | `element`, `attribute` | JavaScript evaluated after `content()` filled the form, once per list entry (and for the template of new entries). |
 | `rngui:filehandler` | `data type="string"` | Adds a file upload button. The code is evaluated with `file` (the `File`) and `content` (a `FileReader`, `content.result` holds an `ArrayBuffer`); its result (an URL) becomes the value. |
 
 ### rngui elements

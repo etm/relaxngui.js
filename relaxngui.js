@@ -290,7 +290,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
 
   var recshow_single = function(tag,ret,template,template_child,path,lencount,optional){ //{{{
     var node = $('<div class="relaxngui_row"/>');
-    var first = { name: null, label: null, labeltype: '', default: null, visible: true, functional: true, onchange: null, oninit: null, hint: null, unique: false };
+    var first = { name: null, label: null, labeltype: '', default: null, visible: true, save: true, functional: true, onchange: null, oninit: null, hint: null, unique: false };
     var second = {};
     var datalist = [];
     var retcount = 0;
@@ -300,10 +300,15 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
       if ((v.localName == 'labeltype')  && (v.namespaceURI == 'http://rngui.org')) { first.labeltype  = v.nodeValue; }
       if ((v.localName == 'default')    && (v.namespaceURI == 'http://rngui.org')) { first.default    = v.nodeValue; }
       if ((v.localName == 'visible')    && (v.namespaceURI == 'http://rngui.org')) { first.visible    = v.nodeValue == 'false' ? false : true; }
+      if ((v.localName == 'save')       && (v.namespaceURI == 'http://rngui.org')) { first.save       = v.nodeValue == 'false' ? false : true; }
       if ((v.localName == 'onchange')   && (v.namespaceURI == 'http://rngui.org')) { first.onchange   = v.nodeValue; }
       if ((v.localName == 'oninit')     && (v.namespaceURI == 'http://rngui.org')) { first.oninit     = v.nodeValue; }
       if ((v.localName == 'hint')       && (v.namespaceURI == 'http://rngui.org')) { first.hint       = v.nodeValue; }
     });
+    if (!first.save && tag.parentNode.localName != 'optional' && !tag.hasAttributeNS('http://rngui.org','ignore')) {
+      console.warn('RelaxNGui: rngui:save="false" on "' + first.name + '" ignored, only allowed inside <optional> or with rngui:ignore, else the saved XML does not match the schema.');
+      first.save = true;
+    }
 
     $.each($(tag).children('anyName'), function(k,v) {
       if (v.hasAttributeNS('http://rngui.org','unique') && v.getAttributeNS('http://rngui.org','unique') == 'true') {
@@ -359,13 +364,14 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
       });
     });
 
-    ret.attr('data-relaxngui-visible',String(first.visible));
+    let holder = tag.localName == 'attribute' && first.label ? node : ret; // a shown attribute keeps them in its own row, ret is the element
+    holder.attr('data-relaxngui-visible',String(first.visible));
     ret.attr('data-relaxngui-functional',String(first.functional));
     if (first.onchange) {
-      ret.attr('data-relaxngui-onchange',first.onchange);
+      holder.attr('data-relaxngui-onchange',first.onchange);
     }
     if (first.oninit) {
-      ret.attr('data-relaxngui-oninit',first.oninit);
+      holder.attr('data-relaxngui-oninit',first.oninit);
     }
     if (second.filehandler) {
       ret.attr('data-relaxngui-filehandler',second.filehandler);
@@ -394,6 +400,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     var tpath = (first.name ? (tag.localName == 'element' ? path + ' > ' + first.name : path + '[' + first.name + ']') : path + ' > *' );
     if (first.label) {
       recshow_data(node,first.default,tpath,datalist,second,template,path,optional,labid);
+      if (!first.save) { node.find('[data-relaxngui-path="' + tpath + '"]').attr('data-relaxngui-save','false'); } // shown, but skipped by save
       if (!template) { node.append(action_button(tag)); }
       ret.append(node);
       retcount += 1;
@@ -473,9 +480,11 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
 
         recshow_header(tag,xxx,attr.level);
         var rcount = 0;
-        $(tag).children('attribute:not([name=rngui-nonfunctional])').each(function(l,w){
+        $(tag).children('attribute:not([name=rngui-nonfunctional])').add($(tag).children('optional').children('attribute')).each(function(l,w){
           var ttag = $(w)[0];
-          rcount += recshow_single(ttag,xxx,template,template_child,path + ' > ' + ($(tag).attr('name') ?? '*'),lencount,attr.optional ? attr.optional : false); // unnamed (anyName) elements: same * as their name and value
+          var topt = attr.optional ? attr.optional : false;
+          if (w.parentNode.localName == 'optional') { optcount += 1; topt = optcount; } // an optional attribute is saved only when filled out
+          rcount += recshow_single(ttag,xxx,template,template_child,path + ' > ' + ($(tag).attr('name') ?? '*'),lencount,topt); // unnamed (anyName) elements: same * as their name and value
         });
         rcount += recshow_single(tag,xxx,template,template_child,path,lencount,attr.optional ? attr.optional : false);
 
@@ -603,7 +612,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     var curr;
     var drop = []; // elements of incomplete optionals
     var pending = []; // attributes of an unnamed element, it is only created at its name
-    var tar = target.find('[data-relaxngui-path][data-relaxngui-visible=true]:not([data-relaxngui-template=true])').filter(function(){
+    var tar = target.find('[data-relaxngui-path][data-relaxngui-visible=true]:not([data-relaxngui-template=true]):not([data-relaxngui-save=false])').filter(function(){
       return $(this).parents('[data-relaxngui-visible=false]').length == 0;
     });
     if (tar.length == 0) { // when empty, no xml set
@@ -661,6 +670,8 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
             pp.last().append(nn);
           }
           i+=1;
+        } else if (ma.match(/\]$/) && $(tar[i]).attr('data-optional') == 'true' && $(tar[i]).get_val() == '') {
+          // empty optional attribute, not saved
         } else if (att = ma.match(/^\*\[([^\]]+)\]$/)) {
           pending.push([att[1].replace(/\\/,''),$(tar[i]).get_val()]);
         } else if (att = ma.match(/\[([^\]]+)\]$/)) {
@@ -691,7 +702,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     var last = {};
     var drop = []; // nodes of incomplete optionals
     var pending = {}; // attributes of an unnamed element, it is only created at its name
-    var tar = target.find('[data-relaxngui-path][data-relaxngui-visible=true]:not([data-relaxngui-template=true])').filter(function(){
+    var tar = target.find('[data-relaxngui-path][data-relaxngui-visible=true]:not([data-relaxngui-template=true]):not([data-relaxngui-save=false])').filter(function(){
       return $(this).parents('[data-relaxngui-visible=false]').length == 0;
     });
     var mknode = function(name,parent,multi) {
@@ -745,6 +756,8 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
             }
           }
           i+=1;
+        } else if (ma.match(/\]$/) && $(tar[i]).attr('data-optional') == 'true' && $(tar[i]).get_val() == '') {
+          // empty optional attribute, not saved
         } else if (att = ma.match(/^\*\[([^\]]+)\]$/)) {
           var val = $(tar[i]).get_val();
           if (val !== undefined) {
@@ -855,6 +868,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
       if (x != y) {
         console.info('RelaxnGUI: XML changed.');
         target.find('.relaxngui_dyn').remove();
+        target.find('[data-relaxngui-loaded]').removeAttr('data-relaxngui-loaded'); // fields filled from data, see relaxngui_value_if_loaded
         target.find('[data-relaxngui-path]').each(function(k,pa){
           var path = $(pa).attr('data-relaxngui-path');
           if ($(pa).attr('data-relaxngui-template') != 'true' && !choice_active(pa,target)) { return; }
@@ -877,6 +891,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
                 if (val && val != '') {
                   var t = content_locate(ele,path).find('[data-relaxngui-path="' + path + '"][data-relaxngui-template="false"]').first();
                   t.set_val(val);
+                  t.attr('data-relaxngui-loaded','true');
                   if (t.attr('data-optional') == 'true') {
                     t.siblings('label').removeClass('optional');
                   }
@@ -893,6 +908,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
               if (val && val != '') {
                 var t = target.find('[data-relaxngui-path="' + path + '"]').filter((_,e) => choice_active(e,target));
                 t.set_val(val);
+                t.attr('data-relaxngui-loaded','true');
                 if (t.attr('data-optional') == 'true') {
                   t.siblings('label').removeClass('optional');
                 }
@@ -931,7 +947,13 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
 
       $('[data-relaxngui-oninit]',target).each((i,ele) => {
         let ev = $(ele).attr('data-relaxngui-oninit');
-        relaxngui_init_target = $(ele).attr('data-relaxngui-path').replace(/\[data-main\]/,'');
+        if ($(ele).is('.relaxngui_row')) { // an attribute
+          relaxngui_init_element = $(ele).find('[data-relaxngui-path]').first();
+          relaxngui_init_target = relaxngui_init_element.attr('data-relaxngui-path');
+        } else {
+          relaxngui_init_target = $(ele).attr('data-relaxngui-path').replace(/\[data-main\]/,'');
+          relaxngui_init_element = $(ele).find('[data-relaxngui-path="' + relaxngui_init_target + '"]').first();
+        }
         eval(ev);
       });
     }
@@ -1046,50 +1068,56 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
   var self = this;
 
   var relaxngui_init_target;
+  var relaxngui_init_element;
+  // what to show/hide for a path: an element (its [data-main]) or, for a path ending in [attr], the row of the attribute;
+  // inside a zeroOrMore entry first in the entry of field what, so that every entry switches its own
+  var visibility_targets = function(what,arg) { //{{{
+    let path = ' ' + arg.trim();
+    let find = (s) => path.match(/\]$/) ? $('[data-relaxngui-path="' + path + '"]',s).closest('.relaxngui_row') : $('[data-relaxngui-path="' + path + '[data-main]"]',s);
+    if (what && $(what).length > 0) {
+      let res = find(optional_scope(what));
+      if (res.length > 0) { return res; }
+    }
+    return find(target);
+  }; //}}}
+  var init_value = function() { //{{{
+    if (relaxngui_init_element && relaxngui_init_element.length > 0) { return relaxngui_init_element.get_val(); }
+    return $('[data-relaxngui-path="' + relaxngui_init_target + '"]',target).get_val();
+  }; //}}}
+  this.relaxngui_value_if_loaded = function(val,...args) { //{{{
+    // for rngui:oninit: set the initialised field to val, if one of the paths was filled by content() (in the same list entry)
+    let scope = relaxngui_init_element && relaxngui_init_element.length > 0 ? optional_scope(relaxngui_init_element) : target;
+    let loaded = args.some((arg) => $('[data-relaxngui-path="' + ' ' + arg.trim() + '"][data-relaxngui-loaded=true]',scope).length > 0);
+    if (loaded && relaxngui_init_element) { relaxngui_init_element.set_val(val); }
+  } //}}}
   this.relaxngui_visible = function(what,...args) { //{{{
-    let curval = $('[data-relaxngui-path="' + relaxngui_init_target + '"]',target).get_val();
+    let curval = init_value();
     if (what == curval) {
       args.forEach((arg, i) => {
-        arg = ' ' + arg.trim() + '[data-main]';
-        let par = $('[data-relaxngui-path="' + arg + '"]',target);
-        par.attr('data-relaxngui-visible','true');
+        visibility_targets(relaxngui_init_element,arg).attr('data-relaxngui-visible','true');
       });
     }
   } //}}}
   this.relaxngui_hidden = function(what,...args) { //{{{
-    let curval = $('[data-relaxngui-path="' + relaxngui_init_target + '"]',target).get_val();
+    let curval = init_value();
     if (what == curval) {
       args.forEach((arg, i) => {
-        arg = ' ' + arg.trim() + '[data-main]';
-        let par = $('[data-relaxngui-path="' + arg + '"]',target);
-        par.attr('data-relaxngui-visible','false');
+        visibility_targets(relaxngui_init_element,arg).attr('data-relaxngui-visible','false');
       });
     }
   } //}}}
 
   this.relaxngui_switch_visibility = function(what,val,...args) { //{{{
     let curval = what.get_val();
-    if (val == curval) {
-      args.forEach((arg, i) => {
-        arg = ' ' + arg.trim() + '[data-main]';
-        let par = $('[data-relaxngui-path="' + arg + '"]',target);
-        par.attr('data-relaxngui-visible','true');
-      });
-    } else {
-      args.forEach((arg, i) => {
-        arg = ' ' + arg.trim() + '[data-main]';
-        let par = $('[data-relaxngui-path="' + arg + '"]',target);
-        par.attr('data-relaxngui-visible','false');
-      });
-    }
+    args.forEach((arg, i) => {
+      visibility_targets(what,arg).attr('data-relaxngui-visible',val == curval ? 'true' : 'false');
+    });
   } //}}}
   this.relaxngui_hide = function(what,val,...args) { //{{{
     let curval = what.get_val();
     if (val == curval) {
       args.forEach((arg, i) => {
-        arg = ' ' + arg.trim() + '[data-main]';
-        let par = $('[data-relaxngui-path="' + arg + '"]',target);
-        par.attr('data-relaxngui-visible','false');
+        visibility_targets(what,arg).attr('data-relaxngui-visible','false');
       });
     }
   } //}}}
@@ -1097,9 +1125,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     let curval = what.get_val();
     if (val == curval) {
       args.forEach((arg, i) => {
-        arg = ' ' + arg.trim() + '[data-main]';
-        let par = $('[data-relaxngui-path="' + arg + '"]',target);
-        par.attr('data-relaxngui-visible','true');
+        visibility_targets(what,arg).attr('data-relaxngui-visible','true');
       });
     }
   } //}}}
@@ -1202,6 +1228,15 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     content.readAsArrayBuffer(file);
   });
 
+  var attribute_onchange = function(current_element) { //{{{
+    // an attribute keeps its onchange in its own row, current_element_main is its element
+    let row = current_element.closest('.relaxngui_row[data-relaxngui-onchange]');
+    if (row.length > 0) {
+      let current_element_main = row.closest('.relaxngui_table');
+      eval(row.attr('data-relaxngui-onchange'));
+    }
+  }; //}}}
+
   target.unbind('input.relaxngui.radio');
   target.on('input.relaxngui.radio','input:radio',function(ev){
     if (suspend_events) return;
@@ -1211,6 +1246,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     if (current_element_main.is("[data-relaxngui-onchange]")) {
       eval(current_element_main.attr('data-relaxngui-onchange'));
     }
+    attribute_onchange(current_element);
     target.trigger('relaxngui_change');
   });
 
@@ -1223,6 +1259,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     if (current_element_main.is("[data-relaxngui-onchange]")) {
       eval(current_element_main.attr('data-relaxngui-onchange'));
     }
+    attribute_onchange(current_element);
     target.trigger('relaxngui_change');
   });
   target.unbind('blur.relaxngui');
@@ -1234,6 +1271,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     if (current_element_main.is("[data-relaxngui-onchange]")) {
       eval(current_element_main.attr('data-relaxngui-onchange'));
     }
+    attribute_onchange(current_element);
     target.trigger('relaxngui_change');
   });
   target.unbind('keypress.relaxngui');
@@ -1246,6 +1284,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
       if (current_element_main.is("[data-relaxngui-onchange]")) {
         eval(current_element_main.attr('data-relaxngui-onchange'));
       }
+      attribute_onchange(current_element);
       target.trigger('relaxngui_change');
     }
   });
