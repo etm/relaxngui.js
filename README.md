@@ -271,7 +271,8 @@ after the arrow for a named element, before the name input for one without name.
 A choice opens a menu (uidash_custommenu.js/.css), anything else a bubble with
 an input (uidash_dialogue.js/.css), so load these too. A choice button shows
 the current value, any other button its label; the title of a button shows the
-current value. Hidden attributes hide their button; save, `content()`,
+current value (for a choice its `rngui:label`, as in the menu). Hidden
+attributes hide their button; save, `content()`,
 `rngui:onchange` and the visibility helpers work as without `compact`. Elements
 with element children ignore it. Add it to the element in the example above:
 

@@ -1324,7 +1324,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
   target.unbind('mouseenter.relaxngui.compact');
   target.on('mouseenter.relaxngui.compact','button.relaxngui_compact_button',function(ev){
     let field = $(ev.currentTarget).siblings('[data-relaxngui-path]').first();
-    $(ev.currentTarget).attr('title',field.get_val());
+    $(ev.currentTarget).attr('title',field.is('select') ? field.find('option:selected').text() : field.get_val()); // a choice shows its rngui:label
   });
   target.unbind('click.relaxngui.compact');
   target.on('click.relaxngui.compact','button.relaxngui_compact_button',function(ev){

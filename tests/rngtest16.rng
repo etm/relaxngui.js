@@ -8,9 +8,9 @@
         <optional>
           <attribute name="type" rngui:label="Type" rngui:length="1.3em" rngui:default="S" rngui:onchange="self.relaxngui_switch_visibility(current_element,'C','> arguments > parameters > *[mimetype]')" rngui:oninit="self.relaxngui_visible('C','> arguments > parameters > *[mimetype]')">
             <choice>
-              <value>S</value>
-              <value>C</value>
-              <value>H</value>
+              <value rngui:label="Simple">S</value>
+              <value rngui:label="Complex (Files)">C</value>
+              <value rngui:label="Header">H</value>
             </choice>
           </attribute>
         </optional>
