@@ -413,6 +413,12 @@ ol[contenteditable] > li::marker {
   content: "\f10a";
 }
 
+/* rngui:length of a name input */
+input.relaxngui_cell.relaxngui_length {
+  flex: 0 0 var(--relaxngui-length);
+  width: var(--relaxngui-length);
+}
+
 /* rngui:displaytype="compact": attributes as buttons in the row of name/value */
 .relaxngui_table.relaxngui_compact {
   display: flex;
@@ -427,13 +433,19 @@ ol[contenteditable] > li::marker {
 .relaxngui_table.relaxngui_compact > .relaxngui_row:not(.relaxngui_compact_attribute) {
   flex: 1 1 auto;
 }
+/* the buttons before the name input take their room from it: buttons + name input = rngui:length.
+   100% is the row (table minus buttons), 100cqw the table, so 100% - 100cqw = -buttons */
+.relaxngui_table.relaxngui_compact {
+  container-type: inline-size;
+}
+.relaxngui_table.relaxngui_compact > .relaxngui_row > input.relaxngui_cell.relaxngui_length {
+  flex: 0 0 calc(100% + var(--relaxngui-length) - 100cqw);
+  width: auto;
+  min-width: 0;
+}
 .relaxngui_table.relaxngui_compact > .relaxngui_compact_attribute {
   flex: 0 0 auto;
   order: -1;
-}
-.relaxngui_table.relaxngui_compact > .relaxngui_compact_attribute[data-relaxngui-visible=false] {
-  display: flex;
-  visibility: hidden;
 }
 .relaxngui_table.relaxngui_compact > .relaxngui_compact_attribute > :not(.relaxngui_compact_button) {
   display: none;

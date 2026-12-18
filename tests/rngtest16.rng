@@ -4,7 +4,8 @@
   </element>
   <element name="parameters" rngui:header="Complex/Body Parameters" rngui:hint="If only one parameter is specified, the mimetype is set as the content-type, else multipart is used.">
     <zeroOrMore rngui:label="New Parameter">
-      <element rngui:label="Name" rngui:labeltype="xml" rngui:length="8em" rngui:displaytype="compact">
+      <element rngui:label="Name" rngui:labeltype="xml" rngui:length="15em" rngui:displaytype="compact">
+        <anyName/>
         <optional>
           <attribute name="type" rngui:label="Type" rngui:length="1.3em" rngui:default="S" rngui:onchange="self.relaxngui_switch_visibility(current_element,'C','> arguments > parameters > *[mimetype]')" rngui:oninit="self.relaxngui_visible('C','> arguments > parameters > *[mimetype]')">
             <choice>

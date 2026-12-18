@@ -399,7 +399,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
         node.append($("<input data-relaxngui-visible='true' data-relaxngui-template='" + template + "' data-relaxngui-parent='" + path + "' data-relaxngui-path='" + path + " > *[data-name]' class='relaxngui_cell' type='text' pattern='^[a-z_][a-zA-Z0-9_]*$'       placeholder='" + first.label + "'" + (first.unique ? " data-relaxngui-unique='true'" : '') + "></input><span class='relaxngui_cell'><i class='uidash-icon-value'></i></span>"));
       }
       let nameinput = node.children('input').last();
-      if (tag.hasAttributeNS('http://rngui.org','length')) { nameinput.css({ flex: '0 0 ' + lencount + 'px', width: lencount + 'px' }); }
+      if (tag.hasAttributeNS('http://rngui.org','length')) { nameinput.addClass('relaxngui_length').css('--relaxngui-length',lencount + 'px'); } // width in css
       if (first.namedefault) { nameinput.attr('data-relaxngui-name-default',first.namedefault); } // evaluated in addelements, i.e. for every new entry
       if (first.namereadonly) { nameinput.attr('readonly','readonly').attr('tabindex','-1'); }
     }
