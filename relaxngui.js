@@ -147,7 +147,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
       row.find('[id="_"]').attr('id', newid);
       row.find('[for="_"]').attr('for', newid);
       row.find('[name="_"]').attr('name', newid);
-      row.find('[id^="_checkbox_"], [id="_file"], [id="_button"]').each(function(){ this.id = newid + this.id; });
+      row.find('[id^="_checkbox_"], [id="_file"], [id="_button"], [id="_download"]').each(function(){ this.id = newid + this.id; });
       row.find('[for^="_checkbox_"]').each(function(){ this.setAttribute('for', newid + this.getAttribute('for')); });
     });
 
@@ -251,6 +251,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
           if (upload) {
             node.append($("<button class='file' title='" + (second.label != '' ? second.label : '') + "' id='" + id + "button'><i style='font-size: 1.8em;' class='uidash-icon-folder-open'></i></button>"));
           }
+          node.append($("<button class='download' title='download' id='" + id + "download'><i style='font-size: 1.8em;' class='uidash-icon-download'></i></button>"));
           node.append($("<input  data-relaxngui-visible='true'                                                                  " + (defaul && typeof defaul == 'string' ? 'value="' + defaul + '"' : '') + " data-relaxngui-template='" + template + "' data-relaxngui-parent='" + path + "' data-relaxngui-path='" + tpath + "' class='relaxngui_cell' type='text'                                                                              title='" + (second.label != '' ? second.label : '') + "'                            id='" + id + "' placeholder='" + second.label + "'" + (second.pattern != undefined ? (" pattern='" + second.pattern + "'") : '') + " data-relaxngui-lax-pattern='true' " + os + "></input>"));
         } else {
           node.append($("<input  data-relaxngui-visible='true'                                                                  " + (defaul && typeof defaul == 'string' ? 'value="' + defaul + '"' : '') + " data-relaxngui-template='" + template + "' data-relaxngui-parent='" + path + "' data-relaxngui-path='" + tpath + "' class='relaxngui_cell' type='text'                                                                              title='" + (second.label != '' ? second.label : '') + "'                            id='" + id + "' placeholder='" + second.label + "'" + (second.pattern != undefined ? (" pattern='" + second.pattern + "'") : '') + os + "></input>"));
@@ -1228,12 +1229,41 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     let id = ev.currentTarget.id.replace(/_button/,'');
     document.getElementById(id + '_file').click();
   });
+  var info = function(anchor,text,positions) { //{{{
+    // info boxes: uidash bubble (uidash_dialogue.js) pointing at anchor
+    // positions: preferred uidash_dialogue positions, e.g. 'top-left' = below anchor
+    $('body > ui-dialogue.relaxngui_info').remove();
+    let dlg = $('<ui-dialogue class="relaxngui_info" data-background="important"></ui-dialogue>');
+    if (positions) { dlg.attr('data-positions',positions); }
+    dlg.text(text);
+    $('body').append(dlg);
+    uidash_dialogue(dlg,anchor);
+  }; //}}}
+
+  target.unbind('click.file.download');
+  target.on('click.file.download','button.download',function(ev){
+    let id = ev.currentTarget.id.replace(/_download/,'');
+    let url = document.getElementById(id).value;
+    if (url == '') { return; }
+    fetch(url).then(res => {
+      if (!res.ok) { throw new Error(res.status + ' ' + res.statusText); }
+      return res.blob();
+    }).then(blob => {
+      let a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = url.replace(/[?#].*/,'').replace(/\/+$/,'').replace(/.*\//,'') || 'download';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }).catch(err => {
+      info(ev.currentTarget,'Download of ' + url + ' failed: ' + err.message,'top-left top-middle top-right');
+    });
+  });
 
   target.unbind('change.file');
   target.on('change.file','input:file',function(ev){
     let id = ev.currentTarget.id.replace(/_file/,'');
     if (typeof window.FileReader !== 'function') {
-      alert('FileReader not yet supportet');
+      info(document.getElementById(id + '_button') || document.getElementById(id),'FileReader not yet supported');
       return;
     }
     let file = document.getElementById(id + '_file').files[0];

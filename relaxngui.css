@@ -467,7 +467,10 @@ ui-dialogue.relaxngui_compact label {
   padding-bottom: 0.3em;
 }
 
-.relaxngui_row button.file {
+.relaxngui_row button.file, .relaxngui_row button.download {
   padding-top: 0;
   padding-bottom: 0;
+}
+.relaxngui_row button.download {
+  margin-left: 0.2em;
 }

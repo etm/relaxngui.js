@@ -7,7 +7,8 @@ Sorry: requires jquery. Feel free to remove this dependency and send a pull requ
 Also requires [uidashjs](https://www.npmjs.com/package/uidashjs): uidash_util.js
 provides $XR and $.fn.serializeXML, uidash.css provides the icons and the
 Adwaita Sans font. So load jquery, then uidash_util.js, then relaxngui.js (plus
-uidash.css and relaxngui.css).
+uidash.css and relaxngui.css). Info boxes (e.g. a failed download of a file
+field) are uidash bubbles, so with file fields also load uidash_dialogue.js/.css.
 
 ```bash
 npm install relaxnguijs
