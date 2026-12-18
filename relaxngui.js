@@ -252,7 +252,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
             node.append($("<button class='file' title='" + (second.label != '' ? second.label : '') + "' id='" + id + "button'><i style='font-size: 1.8em;' class='uidash-icon-folder-open'></i></button>"));
           }
           node.append($("<button class='download' title='download' id='" + id + "download'><i style='font-size: 1.8em;' class='uidash-icon-download'></i></button>"));
-          node.append($("<input  data-relaxngui-visible='true'                                                                  " + (defaul && typeof defaul == 'string' ? 'value="' + defaul + '"' : '') + " data-relaxngui-template='" + template + "' data-relaxngui-parent='" + path + "' data-relaxngui-path='" + tpath + "' class='relaxngui_cell' type='text'                                                                              title='" + (second.label != '' ? second.label : '') + "'                            id='" + id + "' placeholder='" + second.label + "'" + (second.pattern != undefined ? (" pattern='" + second.pattern + "'") : '') + " data-relaxngui-lax-pattern='true' " + os + "></input>"));
+          node.append($("<input  data-relaxngui-visible='true'                                                                  " + (defaul && typeof defaul == 'string' ? 'value="' + defaul + '"' : '') + " data-relaxngui-template='" + template + "' data-relaxngui-parent='" + path + "' data-relaxngui-path='" + tpath + "' class='relaxngui_cell' type='text'                                                                              title='" + (second.label != '' ? second.label : '') + "'                            id='" + id + "' placeholder='" + second.label + "'" + (second.pattern != undefined ? (" pattern='" + second.pattern + "'") : '') + " data-relaxngui-lax-pattern='true' required " + os + "></input>"));
         } else {
           node.append($("<input  data-relaxngui-visible='true'                                                                  " + (defaul && typeof defaul == 'string' ? 'value="' + defaul + '"' : '') + " data-relaxngui-template='" + template + "' data-relaxngui-parent='" + path + "' data-relaxngui-path='" + tpath + "' class='relaxngui_cell' type='text'                                                                              title='" + (second.label != '' ? second.label : '') + "'                            id='" + id + "' placeholder='" + second.label + "'" + (second.pattern != undefined ? (" pattern='" + second.pattern + "'") : '') + os + "></input>"));
         }
@@ -1240,11 +1240,20 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     uidash_dialogue(dlg,anchor);
   }; //}}}
 
+  // download buttons are greyed out by css (pointer-events: none) for an invalid url.
+  // keep them out of the tab order: checked right before tab moves the focus
+  target.unbind('keydown.file.download');
+  target.on('keydown.file.download',function(ev){
+    if (ev.key != 'Tab') { return; }
+    target.find('button.download').each((_,b) => {
+      b.tabIndex = getComputedStyle(b).pointerEvents == 'none' ? -1 : 0;
+    });
+  });
   target.unbind('click.file.download');
   target.on('click.file.download','button.download',function(ev){
+    if (getComputedStyle(ev.currentTarget).pointerEvents == 'none') { return; } // greyed out, but keyboard may still reach it
     let id = ev.currentTarget.id.replace(/_download/,'');
     let url = document.getElementById(id).value;
-    if (url == '') { return; }
     fetch(url).then(res => {
       if (!res.ok) { throw new Error(res.status + ' ' + res.statusText); }
       return res.blob();
