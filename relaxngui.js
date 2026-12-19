@@ -1219,12 +1219,14 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     checkuniqueness($(ev.currentTarget).closest('.relaxngui_dyn').parent(),this);
   });
 
-  target.unbind('click.file.button');
+  target.unbind('click.relaxngui.action');
   target.on('click.relaxngui.action','[data-type=act]',function(ev){
+    if (getComputedStyle(ev.currentTarget).pointerEvents == 'none') { return; } // greyed out, but keyboard may still reach it
     let current_element = $(ev.currentTarget);
     let entry = current_element.parent();
     eval(current_element.attr('data-relaxngui-action-handler'));
   });
+  target.unbind('click.file.button');
   target.on('click.file.button','button.file',function(ev){
     let id = ev.currentTarget.id.replace(/_button/,'');
     document.getElementById(id + '_file').click();
@@ -1240,12 +1242,12 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     uidash_dialogue(dlg,anchor);
   }; //}}}
 
-  // download buttons are greyed out by css (pointer-events: none) for an invalid url.
+  // download and action buttons are greyed out by css (pointer-events: none) for invalid or empty content.
   // keep them out of the tab order: checked right before tab moves the focus
-  target.unbind('keydown.file.download');
-  target.on('keydown.file.download',function(ev){
+  target.unbind('keydown.relaxngui.greyed');
+  target.on('keydown.relaxngui.greyed',function(ev){
     if (ev.key != 'Tab') { return; }
-    target.find('button.download').each((_,b) => {
+    target.find('button.download, [data-type=act]').each((_,b) => {
       b.tabIndex = getComputedStyle(b).pointerEvents == 'none' ? -1 : 0;
     });
   });
@@ -1329,7 +1331,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     target.trigger('relaxngui_change');
   });
   target.unbind('blur.relaxngui');
-  target.on('blur.relaxngui','input, textarea, [contenteditable]',function(ev){
+  target.on('blur.relaxngui','input, [contenteditable]',function(ev){
     if (suspend_events) return;
     let pp = $(ev.currentTarget).attr('data-relaxngui-path') + '[data-main]';
     let current_element = $(ev.currentTarget);
@@ -1466,6 +1468,13 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
         ol.attr('data-previous', '');
       }
     }
+  });
+  target.unbind('keydown.relaxngui.ol.keep');
+  target.on('keydown.relaxngui.ol.keep', 'ol[contenteditable]', function (e) {
+    // backspace/delete in the last empty line would remove the li (and the line number)
+    if (e.key != 'Backspace' && e.key != 'Delete') return;
+    let li = $(this).children('li');
+    if (li.length == 1 && li.text() == '') { e.preventDefault(); }
   });
   function insert_plain_ol(ol, content) {
     if (!window.getSelection) return;

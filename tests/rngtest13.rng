@@ -2,6 +2,9 @@
   <element name="title" rngui:label="Title" rngui:action_button_label="Upper" rngui:action_button_handler="let i = entry.find('input'); i.val(i.val().toUpperCase())">
     <data type="string" rngui:label="some text"/>
   </element>
+  <element name="text" rngui:label="Text" rngui:action_button_label="Upper" rngui:action_button_handler="let o = entry.find('ol'); o.set_val(o.get_val().toUpperCase())">
+    <text rngui:label="some lines"/>
+  </element>
   <zeroOrMore rngui:label="New Item" rngui:header="Items">
     <element name="item" rngui:action_button_label="Show" rngui:action_button_handler="show_action(entry)">
       <element name="name" rngui:label="Name">

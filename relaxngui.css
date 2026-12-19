@@ -206,6 +206,16 @@ label.relaxngui_cell.relaxngui_incomplete {
   padding: 0.1em 0.3em;
   margin: 0 0.2em;
 }
+/* action buttons are only active for valid content: in a row all fields filled,
+   in a list item at least one field filled, and nothing invalid.
+   an empty ol (contenteditable) has no lines, or one line with only a <br> */
+.relaxngui_row:has(> input.relaxngui_cell:is(:invalid, :placeholder-shown)) > [data-type=act],
+.relaxngui_row:has(> ol.relaxngui_cell:empty, > ol.relaxngui_cell > li:only-child:empty, > ol.relaxngui_cell > li:only-child > br:only-child) > [data-type=act],
+.relaxngui_dyn:has(input.relaxngui_cell:invalid) > [data-type=act],
+.relaxngui_dyn:not(:has(input.relaxngui_cell:not(:placeholder-shown))) > [data-type=act] {
+  opacity: 0.4;
+  pointer-events: none;
+}
 .relaxngui_hint {
   padding-left: 1em;
   opacity: 0.6;
@@ -279,7 +289,7 @@ select.relaxngui_cell:nth-child(n+3) {
   appearance: none;
   border: none;
 }
-select.relaxngui_cell:nth-child(n+3), button.relaxngui_cell:nth-child(n+3), textarea.relaxngui_cell:nth-child(n+3), input.relaxngui_cell:nth-child(n+3), [contenteditable].relaxngui_cell:nth-child(n+3), ol[contenteditable].relaxngui_cell:nth-child(n+3) {
+select.relaxngui_cell:nth-child(n+3), button.relaxngui_cell:nth-child(n+3), input.relaxngui_cell:nth-child(n+3), [contenteditable].relaxngui_cell:nth-child(n+3), ol[contenteditable].relaxngui_cell:nth-child(n+3) {
   padding: 0.15em 0.3em;
   margin: 0 0.2em;
   border: 0 none;
