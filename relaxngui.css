@@ -440,6 +440,10 @@ input.relaxngui_cell.relaxngui_length {
   width: auto;
   background-color: transparent;
 }
+/* in a list item the item's stripe shows through (like single row items) */
+.relaxngui_dyn > .relaxngui_table.relaxngui_compact {
+  background-color: transparent;
+}
 .relaxngui_table.relaxngui_compact > .relaxngui_row:not(.relaxngui_compact_attribute) {
   flex: 1 1 auto;
 }
