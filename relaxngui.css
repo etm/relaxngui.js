@@ -455,6 +455,7 @@ input.relaxngui_cell.relaxngui_length {
 }
 .relaxngui_table.relaxngui_compact > .relaxngui_row:not(.relaxngui_compact_attribute) {
   flex: 1 1 auto;
+  min-width: 0; /* exactly the rest next to the buttons, not wider because of its inputs (see below) */
 }
 /* the buttons before the name input take their room from it: buttons + name input = rngui:length.
    100% is the row (table minus buttons), 100cqw the table, so 100% - 100cqw = -buttons */
