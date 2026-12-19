@@ -161,7 +161,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     template.on('click', '> [data-type=del]', function(ev){ delelements($(ev.target)); });
     template.find('> [data-type=mov]').movelements(template);
 
-    if (container.find('> .relaxngui_dyn').length % 2 == 1) {
+    if ((container.find('> .relaxngui_dyn').length + (container.hasClass('odd') ? 1 : 0)) % 2 == 1) { // dark item (see css): swap its stripes
       var evens = template.find('.even');
       var odds = template.find('.odd');
       evens.each(function(k,v){
@@ -500,17 +500,20 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
           if (tag.hasAttribute('name')) { xxx.addClass('relaxngui_compact_named'); } // buttons after the arrow, not before the name input
         }
         recshow_header(tag,xxx,attr.level);
-        var rcount = 0;
         $(tag).children('attribute:not([name=rngui-nonfunctional])').add($(tag).children('optional').children('attribute')).each(function(l,w){
           var ttag = $(w)[0];
           var topt = attr.optional ? attr.optional : false;
           if (w.parentNode.localName == 'optional') { optcount += 1; topt = optcount; } // an optional attribute is saved only when filled out
-          rcount += recshow_single(ttag,xxx,template,template_child,path + ' > ' + ($(tag).attr('name') ?? '*'),lencount,topt); // unnamed (anyName) elements: same * as their name and value
+          recshow_single(ttag,xxx,template,template_child,path + ' > ' + ($(tag).attr('name') ?? '*'),lencount,topt); // unnamed (anyName) elements: same * as their name and value
         });
-        rcount += recshow_single(tag,xxx,template,template_child,path,lencount,attr.optional ? attr.optional : false);
+        recshow_single(tag,xxx,template,template_child,path,lencount,attr.optional ? attr.optional : false);
 
+        // stripes: header and rows are positions 1..n in the box (header in the box color, hints belong to their predecessor).
+        // children continue at n+1, each flips the mode it gets: the first has the box color only for even n
+        let stripes = xxx.children('.relaxngui_header, .relaxngui_row').length;
+        let submode = stripes % 2 == 0 ? (attr.mode == 'even' ? 'odd' : 'even') : attr.mode;
         var sub;
-        if (sub = recshow($(tag).children('element, zeroOrMore, optional, choice, group'),false,template_child,path + ' > ' + $(tag).attr('name'),{ ignore: attr.ignore, mode: (attr.mode == 'even' && rcount % 2 == 0 ? 'odd' : 'even' ), optional: attr.optional, level: attr.level + 1 })) {
+        if (sub = recshow($(tag).children('element, zeroOrMore, optional, choice, group'),false,template_child,path + ' > ' + $(tag).attr('name'),{ ignore: attr.ignore, mode: submode, optional: attr.optional, level: attr.level + 1 })) {
           var inode = xxx.append(sub);
           if (template) {
             inode.find('[data-relaxngui-template]').each(function(j,t){

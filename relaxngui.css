@@ -169,21 +169,28 @@ label.relaxngui_cell.relaxngui_incomplete {
 }
 
 .relaxngui_dyn > .relaxngui_table                       { padding: 0; margin: 0; }
-.relaxngui_dyn:nth-child(even)                          { background-color: var(--relaxngui-stripe-light); }
-.relaxngui_dyn:nth-child(odd)                           { background-color: var(--relaxngui-stripe-dark); }
-.relaxngui_table.even > .relaxngui_row:nth-child(even)  { background-color: var(--relaxngui-stripe-light); }
-.relaxngui_table.even > .relaxngui_row:nth-child(odd)   { background-color: var(--relaxngui-stripe-dark); }
-.relaxngui_table.odd  > .relaxngui_row:nth-child(even)  { background-color: var(--relaxngui-stripe-dark); }
-.relaxngui_table.odd  > .relaxngui_row:nth-child(odd)   { background-color: var(--relaxngui-stripe-light); }
-.relaxngui_table.even > .relaxngui_hint:nth-child(odd)  { background-color: var(--relaxngui-stripe-light); }
-.relaxngui_table.even > .relaxngui_hint:nth-child(even) { background-color: var(--relaxngui-stripe-dark); }
-.relaxngui_table.odd  > .relaxngui_hint:nth-child(odd)  { background-color: var(--relaxngui-stripe-dark); }
-.relaxngui_table.odd  > .relaxngui_hint:nth-child(even) { background-color: var(--relaxngui-stripe-light); }
+/* list items: counted among themselves (header and hint don't shift them), the first contrasts with the box */
+.relaxngui_table.even > .relaxngui_dyn:nth-child(odd of .relaxngui_dyn),
+.relaxngui_table.odd  > .relaxngui_dyn:nth-child(even of .relaxngui_dyn) { background-color: var(--relaxngui-stripe-light); }
+.relaxngui_table.even > .relaxngui_dyn:nth-child(even of .relaxngui_dyn),
+.relaxngui_table.odd  > .relaxngui_dyn:nth-child(odd of .relaxngui_dyn)  { background-color: var(--relaxngui-stripe-dark); }
+/* rows: counted among header and rows (the header is the first stripe, in the box color), hints don't count */
+.relaxngui_table.even > .relaxngui_row:nth-child(even of .relaxngui_header, .relaxngui_row),
+.relaxngui_table.odd  > .relaxngui_row:nth-child(odd of .relaxngui_header, .relaxngui_row)  { background-color: var(--relaxngui-stripe-light); }
+.relaxngui_table.even > .relaxngui_row:nth-child(odd of .relaxngui_header, .relaxngui_row),
+.relaxngui_table.odd  > .relaxngui_row:nth-child(even of .relaxngui_header, .relaxngui_row) { background-color: var(--relaxngui-stripe-dark); }
+/* hints: no stripe of their own, the color of the row before them (after the header: the box color) */
+.relaxngui_table.even > .relaxngui_row:nth-child(even of .relaxngui_header, .relaxngui_row) + .relaxngui_hint,
+.relaxngui_table.odd  > .relaxngui_row:nth-child(odd of .relaxngui_header, .relaxngui_row) + .relaxngui_hint  { background-color: var(--relaxngui-stripe-light); }
+.relaxngui_table.even > .relaxngui_row:nth-child(odd of .relaxngui_header, .relaxngui_row) + .relaxngui_hint,
+.relaxngui_table.odd  > .relaxngui_row:nth-child(even of .relaxngui_header, .relaxngui_row) + .relaxngui_hint { background-color: var(--relaxngui-stripe-dark); }
 
-.relaxngui_dyn:nth-child(even) > .relaxngui_table > .relaxngui_row:nth-child(1):nth-last-child(1) {
+.relaxngui_table.even > .relaxngui_dyn:nth-child(odd of .relaxngui_dyn) > .relaxngui_table > .relaxngui_row:nth-child(1):nth-last-child(1),
+.relaxngui_table.odd  > .relaxngui_dyn:nth-child(even of .relaxngui_dyn) > .relaxngui_table > .relaxngui_row:nth-child(1):nth-last-child(1) {
   background-color: var(--relaxngui-stripe-light);
 }
-.relaxngui_dyn:nth-child(odd) > .relaxngui_table > .relaxngui_row:nth-child(1):nth-last-child(1) {
+.relaxngui_table.even > .relaxngui_dyn:nth-child(even of .relaxngui_dyn) > .relaxngui_table > .relaxngui_row:nth-child(1):nth-last-child(1),
+.relaxngui_table.odd  > .relaxngui_dyn:nth-child(odd of .relaxngui_dyn) > .relaxngui_table > .relaxngui_row:nth-child(1):nth-last-child(1) {
   background-color: var(--relaxngui-stripe-dark);
 }
 
@@ -218,6 +225,8 @@ label.relaxngui_cell.relaxngui_incomplete {
 }
 .relaxngui_hint {
   padding-left: 1em;
+}
+.relaxngui_hint > *, .relaxngui_hint::before { /* only the text is faded, not the stripe */
   opacity: 0.6;
 }
 .relaxngui_hint::before {
@@ -436,7 +445,7 @@ input.relaxngui_cell.relaxngui_length {
   flex-wrap: nowrap;
   align-items: center;
 }
-.relaxngui_table.relaxngui_compact > .relaxngui_row:nth-child(n) {
+.relaxngui_table.relaxngui_compact > .relaxngui_row:nth-child(n of .relaxngui_row) { /* as specific as the stripes */
   width: auto;
   background-color: transparent;
 }
