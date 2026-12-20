@@ -275,9 +275,9 @@ button.relaxngui_control {
 
 .relaxngui_cell.invalid {
   text-decoration-line: line-through;
-  text-decoration-style: single;
+  text-decoration-style: dashed;
   text-decoration-color: var(--relaxngui-invalid);
-  text-decoration-thickness: 3px;
+  text-decoration-thickness: 1.5px;
 }
 
 .relaxngui_cell.optional { text-decoration: line-through; }
