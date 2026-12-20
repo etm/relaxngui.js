@@ -275,7 +275,7 @@ button.relaxngui_control {
 
 .relaxngui_cell.invalid {
   text-decoration-line: line-through;
-  text-decoration-style: dashed;
+  text-decoration-style: dotted;
   text-decoration-color: var(--relaxngui-invalid);
   text-decoration-thickness: 1.5px;
 }
