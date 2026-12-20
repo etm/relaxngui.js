@@ -503,6 +503,9 @@ not rendered.
 | `rngui:save` | `attribute` in `<optional>` (or with `rngui:ignore`) | `false` shows it, but leaves it out of the saved XML/JSON (e.g. a switch whose value follows from other fields, see `relaxngui_value_if_loaded`). Elsewhere it is ignored with a warning, the saved XML would not match the schema. |
 | `rngui:readonly` | `data` | `true` makes the input read only. |
 | `rngui:wrap` | `text` | `true` wraps long lines. |
+| `rngui:lax` | `data` with `<param name="pattern">` | `true`: input that does not match the pattern marks the field invalid instead of being rejected while typing, so the pattern need not accept every prefix (e.g. `https?://\S+`). |
+| `rngui:action_button_label` | `element` | Adds a button to the row (or list entry); the label may contain markup like every label, e.g. an icon `<i class="uidash-icon-target"></i>`. Needs `rngui:action_button_handler`. The button is greyed out while the content is empty or invalid. |
+| `rngui:action_button_handler` | `element` | JavaScript evaluated on click. Available: `current_element` (the button), `entry` (its row or list entry). |
 | `rngui:ignore` | any | Skipped if the constructor is called with `ignore = true`. |
 | `rngui:unique` | `anyName` | `true`: names must be unique within the list. |
 | `rngui:type` | `choice` | `color`: render the values (CSS colors) as color picker. |

@@ -55,7 +55,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
   var action_button = function(tag){ //{{{
     if (!tag.hasAttributeNS('http://rngui.org','action_button_label') || !tag.hasAttributeNS('http://rngui.org','action_button_handler')) { return $(); }
     let act = $('<button type="button" data-type="act"></button>');
-        act.text(tag.getAttributeNS('http://rngui.org','action_button_label'));
+        act.html(tag.getAttributeNS('http://rngui.org','action_button_label')); // like all labels: may contain markup, e.g. an icon
         act.attr('data-relaxngui-action-handler',tag.getAttributeNS('http://rngui.org','action_button_handler'));
     return act;
   }; //}}}
@@ -124,6 +124,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
       if ((v.localName == 'label')       && (v.namespaceURI == 'http://rngui.org')) { ret['label']       = v.nodeValue; }
       if ((v.localName == 'readonly')    && (v.namespaceURI == 'http://rngui.org')) { ret['readonly']    = v.nodeValue == 'true' ? true : false; }
       if ((v.localName == 'wrap')        && (v.namespaceURI == 'http://rngui.org')) { ret['wrap']        = v.nodeValue == 'true' ? true : false; }
+      if ((v.localName == 'lax')         && (v.namespaceURI == 'http://rngui.org')) { ret['lax']         = v.nodeValue == 'true' ? true : false; }
       if ((v.localName == 'filehandler') && (v.namespaceURI == 'http://rngui.org')) { ret['filehandler'] = v.nodeValue; ret['pattern'] = 'https:\/\/[^\s$.?#].[^\s]*'; }
     });
     $.each(tag.children,function(k,v){
@@ -260,7 +261,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
           node.append($("<button class='download' title='download' id='" + id + "download'><i style='font-size: 1.8em;' class='uidash-icon-download'></i></button>"));
           node.append($("<input  data-relaxngui-visible='true'                                                                  " + (defaul && typeof defaul == 'string' ? 'value="' + defaul + '"' : '') + " data-relaxngui-template='" + template + "' data-relaxngui-parent='" + path + "' data-relaxngui-path='" + tpath + "' class='relaxngui_cell' type='text'                                                                              title='" + (second.label != '' ? second.label : '') + "'                            id='" + id + "' placeholder='" + second.label + "'" + (second.pattern != undefined ? (" pattern='" + second.pattern + "'") : '') + " data-relaxngui-lax-pattern='true' required " + os + "></input>"));
         } else {
-          node.append($("<input  data-relaxngui-visible='true'                                                                  " + (defaul && typeof defaul == 'string' ? 'value="' + defaul + '"' : '') + " data-relaxngui-template='" + template + "' data-relaxngui-parent='" + path + "' data-relaxngui-path='" + tpath + "' class='relaxngui_cell' type='text'                                                                              title='" + (second.label != '' ? second.label : '') + "'                            id='" + id + "' placeholder='" + second.label + "'" + (second.pattern != undefined ? (" pattern='" + second.pattern + "'") : '') + os + "></input>"));
+          node.append($("<input  data-relaxngui-visible='true'                                                                  " + (defaul && typeof defaul == 'string' ? 'value="' + defaul + '"' : '') + " data-relaxngui-template='" + template + "' data-relaxngui-parent='" + path + "' data-relaxngui-path='" + tpath + "' class='relaxngui_cell' type='text'                                                                              title='" + (second.label != '' ? second.label : '') + "'                            id='" + id + "' placeholder='" + second.label + "'" + (second.pattern != undefined ? (" pattern='" + second.pattern + "'") : '') + (second.lax ? " data-relaxngui-lax-pattern='true'" : '') + os + "></input>"));
         }
       } else if (second.type == 'integer') {
         node.append($("<input    data-relaxngui-visible='true'                                                                  " + (defaul && typeof defaul == 'string' ? 'value="' + defaul + '"' : '') + " data-relaxngui-template='" + template + "' data-relaxngui-parent='" + path + "' data-relaxngui-path='" + tpath + "' class='relaxngui_cell' type='text'     pattern='([\\+\\-]?[0-9]+)|(^!.*)'                                       title='" + (second.label != '' ? second.label : 'integer number') + "'              id='" + id + "' placeholder='" + second.label + "'" + (second.min != undefined ? (" min='" + second.min + "'") : '') + (second.max != undefined ? (" max='" + second.max + "'") : '') + os + "></input>"));
@@ -420,7 +421,10 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
         if (tag.hasAttributeNS('http://rngui.org','length')) { but.css('min-width',length_fixed(tag.getAttributeNS('http://rngui.org','length')) + 'px'); }
         node.append(but);
       }
-      if (!template) { node.append(action_button(tag)); }
+      if (!template) { // inside the label: button + label keep the width of the label column, like compact buttons
+        let lab = node.children('label').first();
+        if (lab.length > 0) { lab.prepend(action_button(tag)); } else { node.append(action_button(tag)); }
+      }
       ret.append(node);
       retcount += 1;
     } else {
@@ -1231,7 +1235,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
   target.on('click.relaxngui.action','[data-type=act]',function(ev){
     if (getComputedStyle(ev.currentTarget).pointerEvents == 'none') { return; } // greyed out, but keyboard may still reach it
     let current_element = $(ev.currentTarget);
-    let entry = current_element.parent();
+    let entry = current_element.closest('.relaxngui_row, .relaxngui_dyn'); // in a row the button is inside the label
     eval(current_element.attr('data-relaxngui-action-handler'));
   });
   target.unbind('click.file.button');

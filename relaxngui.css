@@ -213,11 +213,19 @@ label.relaxngui_cell.relaxngui_incomplete {
   padding: 0.1em 0.3em;
   margin: 0 0.2em;
 }
+/* in the label: it takes its room from the label, the label column keeps its width */
+.relaxngui_row > label > [data-type=act] {
+  font-size: 0.8em;
+  padding: 0.1em 0.3em;
+  margin: 0 0.4em 0 0;
+}
 /* action buttons are only active for valid content: in a row all fields filled,
    in a list item at least one field filled, and nothing invalid.
    an empty ol (contenteditable) has no lines, or one line with only a <br> */
 .relaxngui_row:has(> input.relaxngui_cell:is(:invalid, :placeholder-shown)) > [data-type=act],
+.relaxngui_row:has(> input.relaxngui_cell:is(:invalid, :placeholder-shown)) > label > [data-type=act],
 .relaxngui_row:has(> ol.relaxngui_cell:empty, > ol.relaxngui_cell > li:only-child:empty, > ol.relaxngui_cell > li:only-child > br:only-child) > [data-type=act],
+.relaxngui_row:has(> ol.relaxngui_cell:empty, > ol.relaxngui_cell > li:only-child:empty, > ol.relaxngui_cell > li:only-child > br:only-child) > label > [data-type=act],
 .relaxngui_dyn:has(input.relaxngui_cell:invalid) > [data-type=act],
 .relaxngui_dyn:not(:has(input.relaxngui_cell:not(:placeholder-shown))) > [data-type=act] {
   opacity: 0.4;
