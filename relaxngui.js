@@ -125,7 +125,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
       if ((v.localName == 'readonly')    && (v.namespaceURI == 'http://rngui.org')) { ret['readonly']    = v.nodeValue == 'true' ? true : false; }
       if ((v.localName == 'wrap')        && (v.namespaceURI == 'http://rngui.org')) { ret['wrap']        = v.nodeValue == 'true' ? true : false; }
       if ((v.localName == 'lax')         && (v.namespaceURI == 'http://rngui.org')) { ret['lax']         = v.nodeValue == 'true' ? true : false; }
-      if ((v.localName == 'filehandler') && (v.namespaceURI == 'http://rngui.org')) { ret['filehandler'] = v.nodeValue; ret['pattern'] = 'https:\/\/[^\s$.?#].[^\s]*'; }
+      if ((v.localName == 'filehandler') && (v.namespaceURI == 'http://rngui.org')) { ret['filehandler'] = v.nodeValue; ret['pattern'] = 'https://[^\\s$.?#].[^\\s]*'; }
     });
     $.each(tag.children,function(k,v){
       if ((v.localName == 'param') && (v.namespaceURI == 'http://relaxng.org/ns/structure/1.0')) {
