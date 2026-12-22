@@ -57,7 +57,9 @@ the one in the [example](#example); all annotations are listed in the
 
 A `<zeroOrMore>` creates an add button (`rngui:label`); entries can be
 deleted (uidash `delete` icon) and moved by drag and drop (uidash `reposition`
-icon). Wrap it in an element with a
+icon). The entries are inside a `div.relaxngui_entries` right before the add
+button, e.g. to let only the entries scroll (`max-height`, `overflow-y: auto`).
+Wrap it in an element with a
 `rngui:header` to get a section:
 
 ```xml
