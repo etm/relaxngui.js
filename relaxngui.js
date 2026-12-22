@@ -172,7 +172,8 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     template.on('click', '> [data-type=del]', function(ev){ delelements($(ev.target)); });
     template.find('> [data-type=mov]').movelements(template);
 
-    if ((container.find('> .relaxngui_dyn').length + (container.hasClass('odd') ? 1 : 0)) % 2 == 1) { // dark item (see css): swap its stripes
+    var entries = target.prev('.relaxngui_entries'); // the add button follows the entries of its list
+    if ((entries.children('.relaxngui_dyn').length + (container.hasClass('odd') ? 1 : 0)) % 2 == 1) { // dark item (see css): swap its stripes
       var evens = template.find('.even');
       var odds = template.find('.odd');
       evens.each(function(k,v){
@@ -185,7 +186,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
       });
     }
 
-    container.find('> .relaxngui_control').before(template);
+    entries.append(template);
     optional_refresh(template);
     if (first == false) { // only for new entries, loaded content sets its own names
       template.find('input[data-relaxngui-name-default]').not(template.find('.relaxngui_template input')).each(function(){
@@ -206,7 +207,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
   }; //}}}
   var delelements = function(target) { //{{{
     var it = target.parent();
-    var par = target.parent().parent();
+    var par = it.parent().parent(); // entry > entries > the element of the list
     if (par.is("[data-relaxngui-onchange]")) {
       eval(par.attr('data-relaxngui-onchange'));
       par.trigger('relaxngui_change');
@@ -541,6 +542,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
             but.on('click',function(ev){ addelements($(ev.target),$(ev.target).parent(),false); });
 
         ret.append(recshow($(tag).children(),true,template_child,path,{ ignore: attr.ignore, mode: attr.mode, level: attr.level }));
+        ret.append($('<div class="relaxngui_entries"></div>')); // the entries of the list, between template and add button
         ret.append(but);
       } else if ((tag.localName == 'optional') && (tag.namespaceURI == 'http://relaxng.org/ns/structure/1.0')) {
         if (attr.mode == 'even') { attr.mode = 'odd' } else { attr.mode = 'even'; }

@@ -40,7 +40,7 @@
 .relaxngui_table .relaxngui_table { }
 
 .relaxngui_table.closed > .relaxngui_table,
-.relaxngui_table.closed > .relaxngui_dyn,
+.relaxngui_table.closed > .relaxngui_entries,
 .relaxngui_table.closed > .relaxngui_row,
 .relaxngui_table.closed > .relaxngui_control {
   display: none;
@@ -170,10 +170,10 @@ label.relaxngui_cell.relaxngui_incomplete {
 
 .relaxngui_dyn > .relaxngui_table                       { padding: 0; margin: 0; }
 /* list items: counted among themselves (header and hint don't shift them), the first contrasts with the box */
-.relaxngui_table.even > .relaxngui_dyn:nth-child(odd of .relaxngui_dyn),
-.relaxngui_table.odd  > .relaxngui_dyn:nth-child(even of .relaxngui_dyn) { background-color: var(--relaxngui-stripe-light); }
-.relaxngui_table.even > .relaxngui_dyn:nth-child(even of .relaxngui_dyn),
-.relaxngui_table.odd  > .relaxngui_dyn:nth-child(odd of .relaxngui_dyn)  { background-color: var(--relaxngui-stripe-dark); }
+.relaxngui_table.even > .relaxngui_entries > .relaxngui_dyn:nth-child(odd of .relaxngui_dyn),
+.relaxngui_table.odd  > .relaxngui_entries > .relaxngui_dyn:nth-child(even of .relaxngui_dyn) { background-color: var(--relaxngui-stripe-light); }
+.relaxngui_table.even > .relaxngui_entries > .relaxngui_dyn:nth-child(even of .relaxngui_dyn),
+.relaxngui_table.odd  > .relaxngui_entries > .relaxngui_dyn:nth-child(odd of .relaxngui_dyn)  { background-color: var(--relaxngui-stripe-dark); }
 /* rows: counted among header and rows (the header is the first stripe, in the box color), hints don't count */
 .relaxngui_table.even > .relaxngui_row:nth-child(even of .relaxngui_header, .relaxngui_row),
 .relaxngui_table.odd  > .relaxngui_row:nth-child(odd of .relaxngui_header, .relaxngui_row)  { background-color: var(--relaxngui-stripe-light); }
@@ -185,12 +185,12 @@ label.relaxngui_cell.relaxngui_incomplete {
 .relaxngui_table.even > .relaxngui_row:nth-child(odd of .relaxngui_header, .relaxngui_row) + .relaxngui_hint,
 .relaxngui_table.odd  > .relaxngui_row:nth-child(even of .relaxngui_header, .relaxngui_row) + .relaxngui_hint { background-color: var(--relaxngui-stripe-dark); }
 
-.relaxngui_table.even > .relaxngui_dyn:nth-child(odd of .relaxngui_dyn) > .relaxngui_table > .relaxngui_row:nth-child(1):nth-last-child(1),
-.relaxngui_table.odd  > .relaxngui_dyn:nth-child(even of .relaxngui_dyn) > .relaxngui_table > .relaxngui_row:nth-child(1):nth-last-child(1) {
+.relaxngui_table.even > .relaxngui_entries > .relaxngui_dyn:nth-child(odd of .relaxngui_dyn) > .relaxngui_table > .relaxngui_row:nth-child(1):nth-last-child(1),
+.relaxngui_table.odd  > .relaxngui_entries > .relaxngui_dyn:nth-child(even of .relaxngui_dyn) > .relaxngui_table > .relaxngui_row:nth-child(1):nth-last-child(1) {
   background-color: var(--relaxngui-stripe-light);
 }
-.relaxngui_table.even > .relaxngui_dyn:nth-child(even of .relaxngui_dyn) > .relaxngui_table > .relaxngui_row:nth-child(1):nth-last-child(1),
-.relaxngui_table.odd  > .relaxngui_dyn:nth-child(odd of .relaxngui_dyn) > .relaxngui_table > .relaxngui_row:nth-child(1):nth-last-child(1) {
+.relaxngui_table.even > .relaxngui_entries > .relaxngui_dyn:nth-child(even of .relaxngui_dyn) > .relaxngui_table > .relaxngui_row:nth-child(1):nth-last-child(1),
+.relaxngui_table.odd  > .relaxngui_entries > .relaxngui_dyn:nth-child(odd of .relaxngui_dyn) > .relaxngui_table > .relaxngui_row:nth-child(1):nth-last-child(1) {
   background-color: var(--relaxngui-stripe-dark);
 }
 
