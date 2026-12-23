@@ -209,19 +209,22 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     var it = target.parent();
     var par = it.parent().parent(); // entry > entries > the element of the list
     let current_element = it.children('[data-relaxngui-ondelete]');
+    let remove = () => {
+      if (par.is("[data-relaxngui-onchange]")) {
+        eval(par.attr('data-relaxngui-onchange'));
+        par.trigger('relaxngui_change');
+        it.remove();
+      } else {
+        let empty = entry_fields(it).every((f) => $(f).get_val() == '');
+        it.remove();
+        if (!empty) { par.trigger('relaxngui_change'); }
+      }
+      par.trigger('relaxngui_remove');
+    };
     if (current_element.length > 0) {
       if (eval(current_element.attr('data-relaxngui-ondelete')) === false) { return; }
     }
-    if (par.is("[data-relaxngui-onchange]")) {
-      eval(par.attr('data-relaxngui-onchange'));
-      par.trigger('relaxngui_change');
-      it.remove();
-    } else {
-      let empty = entry_fields(it).every((f) => $(f).get_val() == '');
-      it.remove();
-      if (!empty) { par.trigger('relaxngui_change'); }
-    }
-    par.trigger('relaxngui_remove');
+    remove();
   }; //}}}
 
   var recshow_header = function(tag,ret,level){ //{{{

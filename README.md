@@ -517,7 +517,7 @@ not rendered.
 | `rngui:choice_value` | `element`, `zeroOrMore` in a `choice` | Value saved in the selector element when this alternative is selected (default: its position, `0`, `1`, ...). |
 | `rngui:onchange` | `element`, `attribute` | JavaScript evaluated when the value changes (or, on an element containing a list, when entries are added/removed). Available: `self`, `current_element`, `current_element_main` (for an attribute: its element). |
 | `rngui:oninit` | `element`, `attribute` | JavaScript evaluated after `content()` filled the form, once per list entry (and for the template of new entries). |
-| `rngui:ondelete` | `element` in a `zeroOrMore` | JavaScript evaluated when the user deletes the entry, before it is removed. Available: `self`, `current_element` (the element, with its fields still filled). If the result is `false`, the entry is kept. Not evaluated when `content()` replaces the entries, nor for the entries of lists inside a deleted entry. |
+| `rngui:ondelete` | `element` in a `zeroOrMore` | JavaScript evaluated when the user deletes the entry, before it is removed. Available: `self`, `current_element` (the element, with its fields still filled), `remove` (function that removes the entry). If the result is `false`, the entry is kept; call `remove()` later to delete it after all, e.g. from the button of a confirmation dialogue. Not evaluated when `content()` replaces the entries, nor for the entries of lists inside a deleted entry. |
 | `rngui:filehandler` | `data type="string"` | Adds a file upload button. The code is evaluated with `file` (the `File`) and `content` (a `FileReader`, `content.result` holds an `ArrayBuffer`); its result (an URL) becomes the value. |
 
 ### rngui elements
