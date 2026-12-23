@@ -208,6 +208,10 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
   var delelements = function(target) { //{{{
     var it = target.parent();
     var par = it.parent().parent(); // entry > entries > the element of the list
+    let current_element = it.children('[data-relaxngui-ondelete]');
+    if (current_element.length > 0) {
+      if (eval(current_element.attr('data-relaxngui-ondelete')) === false) { return; }
+    }
     if (par.is("[data-relaxngui-onchange]")) {
       eval(par.attr('data-relaxngui-onchange'));
       par.trigger('relaxngui_change');
@@ -217,7 +221,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
       it.remove();
       if (!empty) { par.trigger('relaxngui_change'); }
     }
-    par.trigger('relaxngui_remove', [it]);
+    par.trigger('relaxngui_remove');
   }; //}}}
 
   var recshow_header = function(tag,ret,level){ //{{{
@@ -303,7 +307,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
   }; //}}}
   var recshow_single = function(tag,ret,template,template_child,path,lencount,optional){ //{{{
     var node = $('<div class="relaxngui_row"/>');
-    var first = { name: null, label: null, labeltype: '', default: null, visible: true, save: true, functional: true, onchange: null, oninit: null, hint: null, unique: false };
+    var first = { name: null, label: null, labeltype: '', default: null, visible: true, save: true, functional: true, onchange: null, oninit: null, ondelete: null, hint: null, unique: false };
     var second = {};
     var datalist = [];
     var retcount = 0;
@@ -316,6 +320,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
       if ((v.localName == 'save')       && (v.namespaceURI == 'http://rngui.org')) { first.save       = v.nodeValue == 'false' ? false : true; }
       if ((v.localName == 'onchange')   && (v.namespaceURI == 'http://rngui.org')) { first.onchange   = v.nodeValue; }
       if ((v.localName == 'oninit')     && (v.namespaceURI == 'http://rngui.org')) { first.oninit     = v.nodeValue; }
+      if ((v.localName == 'ondelete')   && (v.namespaceURI == 'http://rngui.org')) { first.ondelete   = v.nodeValue; }
       if ((v.localName == 'hint')       && (v.namespaceURI == 'http://rngui.org')) { first.hint       = v.nodeValue; }
     });
     if (!first.save && tag.parentNode.localName != 'optional' && !tag.hasAttributeNS('http://rngui.org','ignore')) {
@@ -385,6 +390,9 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
     }
     if (first.oninit) {
       holder.attr('data-relaxngui-oninit',first.oninit);
+    }
+    if (first.ondelete) {
+      ret.attr('data-relaxngui-ondelete',first.ondelete);
     }
     if (second.filehandler) {
       ret.attr('data-relaxngui-filehandler',second.filehandler);
