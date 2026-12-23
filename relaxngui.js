@@ -217,7 +217,7 @@ var RelaxNGui = function(rng,target,ceval,ignore=false,upload=true) {
       it.remove();
       if (!empty) { par.trigger('relaxngui_change'); }
     }
-    par.trigger('relaxngui_remove');
+    par.trigger('relaxngui_remove', [it]);
   }; //}}}
 
   var recshow_header = function(tag,ret,level){ //{{{
